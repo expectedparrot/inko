@@ -1,0 +1,10 @@
+# Inko
+
+Inko is a personal paper notebook with an AI collaborator. Read `src/inko/guides/GUIDE.md`
+before creating, deploying or processing a notebook. Do not apply exam/roster/grading workflows.
+All handwriting, diagrams and freehand request boxes are extracted with a vision-capable LLM.
+Computer vision only straightens pages and reads printed IDs. Keep the HTML reading copy quiet:
+serif user text, blue monospace AI text, expandable scans. Preserve PDF and Markdown exports.
+Use normal EDSL jobs for image extraction; a request to process includes ordinary model costs.
+Never commit credentials, personal upload links, notebooks, scans or generated responses.
+Run `python -m unittest discover -s tests -v` for changes affecting the workflow.

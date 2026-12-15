@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expectedparrot-inko"
+version = "0.1.0"
+description = "A paper notebook with an AI collaborator: print, upload, digitize and respond."
+readme = "README.md"
+authors = [{name = "Expected Parrot"}]
+requires-python = ">=3.10"
+dependencies = ["edsl>=1.0.9", "reportlab", "qrcode", "opencv-python-headless", "pymupdf", "numpy", "zxing-cpp", "pillow", "python-dotenv"]
+
+[project.optional-dependencies]
+heic = ["pillow-heif"]
+
+[project.scripts]
+inko = "inko.cli:main"
+
+[project.urls]
+Homepage = "https://www.expectedparrot.com/"
+Repository = "https://github.com/expectedparrot/inko"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+inko = ["assets/*.jpg"]
+"inko.guides" = ["*.md"]

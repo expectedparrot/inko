@@ -1,0 +1,215 @@
+"""Inko's notebook-only CLI. Every command returns one JSON envelope."""
+import argparse
+import contextlib
+import csv
+from importlib import resources
+import os
+from pathlib import Path
+import sys
+from urllib.parse import parse_qs, urlsplit
+
+from . import __version__, humanize, notebook
+from .envelope import InkoError, emit_error, emit_ok
+from .project import Project
+
+
+class Help(Exception):
+    pass
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise InkoError("USAGE_ERROR", message, suggestion="Run: inko <command> --help", exit_code=2)
+
+    def print_help(self, file=None):
+        raise Help(self.format_help())
+
+
+def printable(pr):
+    layout = notebook.require(pr)
+    deployment = pr.meta.get("humanize", {})
+    uuid = deployment.get("uuid")
+    path = pr.path("upload", "links.csv")
+    if not uuid or not path.is_file():
+        raise InkoError("NOT_READY", "Personal upload links are missing.", suggestion="Run: inko deploy", exit_code=3)
+    if deployment.get("form_id") != layout["survey_id"] or not deployment.get("allow_resubmit"):
+        raise InkoError("VALIDATION_ERROR", "Finish deployment for this notebook before printing.", exit_code=5)
+    owners = {s["id"]: s["name"] for s in layout["students"]}
+    links, tokens = {}, set()
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            sid, url = row.get("student_id"), row.get("url") or ""
+            try:
+                parsed = urlsplit(url)
+                query = parse_qs(parsed.query)
+            except ValueError:
+                raise InkoError("VALIDATION_ERROR", "Invalid personal upload URL.", exit_code=5)
+            token = query.get("token", [])
+            if (sid not in owners or sid in links or row.get("student_name") != owners[sid]
+                    or parsed.scheme != "https" or parsed.netloc not in ("expectedparrot.com", "www.expectedparrot.com")
+                    or parsed.path != f"/respond/human-surveys/{uuid}" or "save_response" in query
+                    or len(token) != 1 or not token[0] or token[0] in tokens):
+                raise InkoError("VALIDATION_ERROR", "Invalid or duplicate personal link for this notebook.", exit_code=5)
+            links[sid] = url
+            tokens.add(token[0])
+    if links.keys() != owners.keys():
+        raise InkoError("VALIDATION_ERROR", "Missing personal notebook link.", exit_code=5)
+    pdf = pr.path("sheets", "notebook-submit.pdf")
+    notebook.print_pdf(layout, pdf, links)
+    return {"files": {"sheets": str(pdf)}, "form_id": layout["survey_id"], "print_ready": True,
+            "pages": layout["n_pages"], "next_steps": pr.status()["next_steps"]}
+
+
+def deploy(args, pr):
+    layout = notebook.require(pr)
+    meta = pr.meta
+    existing = meta.get("humanize", {}).get("uuid")
+    if args.uuid:
+        if args.uuid == existing and meta["humanize"].get("form_id") != layout["survey_id"]:
+            raise InkoError("VALIDATION_ERROR", "The deployment belongs to another notebook.", exit_code=5)
+        uuid, details = args.uuid, {"adopted": True}
+    elif existing and not args.force:
+        raise InkoError("ALREADY_DEPLOYED", "This notebook already has an upload survey.",
+                        suggestion=f"Resume setup with inko deploy --uuid {existing}, or use inko fetch.", exit_code=5)
+    else:
+        if meta.get("upload_form_id") != layout["survey_id"]:
+            raise InkoError("VALIDATION_ERROR", "The upload survey belongs to another notebook.", exit_code=5)
+        survey = pr.load("upload", "upload_survey.json", required="Run: inko create")
+        agents = pr.load("upload", "agent_list.json", required="Run: inko create")
+        uuid, details = humanize.deploy(survey, agents, args.name or f"{layout['title']} - notebook upload")
+    pr.update_meta(humanize={"uuid": uuid, "details": details, "form_id": layout["survey_id"]})
+    try:
+        humanize.enable_resubmission(uuid)
+    except InkoError as exc:
+        raise InkoError(exc.code, "Upload survey exists, but repeat uploads could not be enabled.",
+                        suggestion=f"Retry with inko deploy --project {pr.root} --uuid {uuid}.", exit_code=exc.exit_code) from exc
+    pr.update_meta(humanize=dict(pr.meta["humanize"], allow_resubmit=True))
+    warnings, links, printed = [], None, None
+    try:
+        links = humanize.export_links(uuid, pr.path("upload", "links.csv"))
+        pr.path("upload", "links.csv").chmod(0o600)
+    except InkoError:
+        warnings.append(f"Personal links could not be exported. Retry with inko deploy --uuid {uuid}.")
+    if links:
+        printed = printable(pr)
+    return {"humanize_uuid": uuid, "links_file": links, "printable": printed,
+            "next_steps": ["Print sheets/notebook-submit.pdf." if printed else f"Resume: inko deploy --uuid {uuid}"]}, warnings
+
+
+def authenticate(pr):
+    """Pin explicitly provided credentials after EDSL's dotenv loading."""
+    from dotenv import dotenv_values
+    key = os.environ.get("EXPECTED_PARROT_API_KEY")
+    for path in (Path.cwd() / ".env", pr.path(".env")):
+        if not key and path.is_file():
+            key = dotenv_values(path).get("EXPECTED_PARROT_API_KEY")
+    from edsl.coop import Coop
+    if key:
+        os.environ["EXPECTED_PARROT_API_KEY"] = key
+        Coop._class_api_key = key
+
+
+COMMANDS = {
+    "create": "Create a lined, gridded or blank notebook and native survey.ep.",
+    "deploy": "Create a reusable personal Humanize endpoint and printable notebook.",
+    "print": "Reprint an existing notebook with its live upload link.",
+    "fetch": "Archive new uploads from this notebook's Humanize endpoint.",
+    "process": "Extract scans with a vision model; optionally run text requests.",
+    "respond": "Record a researched response and optional illustration.",
+    "render": "Regenerate HTML, PDF and Markdown without any model calls.",
+    "status": "Show notebook progress and deployment state.",
+    "guide": "Read the complete notebook agent guide.",
+    "commands": "List commands and conventions.",
+}
+
+
+def parser():
+    root = Parser(prog="inko", description="A paper notebook with an AI collaborator.")
+    root.add_argument("--project", default=".")
+    subs = root.add_subparsers(dest="command")
+    for name, help in COMMANDS.items():
+        sub = subs.add_parser(name, help=help)
+        sub.add_argument("--project", default=argparse.SUPPRESS)
+        if name == "create":
+            sub.add_argument("--title", default="My notebook")
+            sub.add_argument("--owner", default="Personal notes")
+            sub.add_argument("--pages", type=int, default=12)
+            sub.add_argument("--style", choices=["lined", "gridded", "blank"], default="lined")
+            sub.add_argument("--paper", choices=["letter", "a4"], default="letter")
+            sub.add_argument("--duplex", action="store_true")
+            sub.add_argument("--deploy", action="store_true")
+        elif name == "deploy":
+            sub.add_argument("--uuid")
+            sub.add_argument("--name")
+            sub.add_argument("--force", action="store_true")
+        elif name == "process":
+            sub.add_argument("inputs", nargs="*")
+            sub.add_argument("--model", required=True)
+            sub.add_argument("--fetch", action="store_true")
+            sub.add_argument("--extract-only", action="store_true")
+        elif name == "respond":
+            sub.add_argument("--page", type=int, required=True)
+            sub.add_argument("--request", type=int, required=True)
+            sub.add_argument("--text-file", required=True)
+            sub.add_argument("--image")
+            sub.add_argument("--note", required=True)
+    return root
+
+
+def run(args, pr):
+    name = args.command
+    if name in {"deploy", "fetch", "process"} or name == "create" and args.deploy:
+        authenticate(pr)
+    if name == "create":
+        data = notebook.build(pr, args.title, args.owner, args.pages, args.style, args.paper, args.duplex)
+        warnings = []
+        if args.deploy:
+            data["deployment"], warnings = deploy(argparse.Namespace(uuid=None, force=False, name=None), pr)
+            if printed := data["deployment"]["printable"]:
+                data.update(pdf=printed["files"]["sheets"], print_ready=True)
+        return data, warnings
+    if name == "deploy":
+        return deploy(args, pr)
+    if name == "print":
+        return printable(pr), []
+    if name == "fetch":
+        return notebook.fetch(pr)
+    if name == "process":
+        warnings = []
+        if args.fetch:
+            _, warnings = notebook.fetch(pr)
+        return notebook.process(pr, args.model, args.inputs, args.extract_only), warnings
+    if name == "respond":
+        return notebook.respond(pr, args.page, args.request, args.text_file, args.image, args.note), []
+    if name == "render":
+        return notebook._render(pr, notebook.require(pr), pr.load("notebook", "index.json", default={})), []
+    if name == "status":
+        return pr.status(), []
+    if name == "guide":
+        return {"instructions": resources.files("inko.guides").joinpath("GUIDE.md").read_text()}, []
+    return {"version": __version__, "commands": [{"name": k, "summary": v} for k, v in COMMANDS.items()],
+            "global_options": ["--project DIR"]}, []
+
+
+def main(argv=None):
+    output = sys.stdout
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            args = parser().parse_args(argv)
+            data, warnings = run(args, Project(args.project))
+        emit_ok(data, warnings, output)
+        return 0
+    except Help as help:
+        emit_ok({"help": str(help)}, [], output)
+        return 0
+    except InkoError as exc:
+        emit_error(exc, output)
+        return exc.exit_code
+    except Exception as exc:
+        emit_error(InkoError("INTERNAL_ERROR", f"{type(exc).__name__}: {exc}",
+                             suggestion="Report this command and error to Inko."), output)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
