@@ -1,6 +1,6 @@
 # John's Germany notebook: selected excerpts
 
-The owner explicitly authorized excerpts and images of his handwriting for Inko's README.
+The owner authorized excerpts, handwriting images, and the finished HTML reading copy for Inko's README and public example.
 The README quotes two handwritten requests and one line of trip context. The map is the
 actual illustration generated in that session.
 
@@ -36,3 +36,19 @@ were supplied or confirmed by John. Other itinerary dates were illustrative. Lod
 were reported from its official website at that time, not researched again for this README.
 
 Map boundaries: Natural Earth, public domain. Locations and connecting lines are schematic.
+
+## Finished HTML reading copy
+
+[John’s Germany Notebook — Finished HTML Example](https://www.expectedparrot.com/content/johnjhorton/johns-germany-notebook-html)
+is a public HTML FileStore on Expected Parrot (UUID `860daaea-e713-4065-8595-fe79eaa92f4c`).
+It was verified to render in a signed-out browser without installing Inko.
+
+- `johns-germany-notebook.html` is the actual self-contained reading copy, unchanged from
+  the notebook output. It contains transcriptions, sourced responses, the map, and an expandable
+  handwriting crop. Its three embedded images are the approved handwriting crop, map, and EP logo.
+- `johns-germany-notebook-screen.png` is an unedited 1000 × 1200 browser screenshot of that
+  HTML file, captured with headless Chrome. It is not an illustrated mockup.
+
+The HTML was checked for private upload URLs, credentials, local paths, scripts, and external
+image dependencies before publication. It contains no full-page QR-bearing scan. The FileTree
+above remains the portable context bundle; this separate HTML object is the readable preview.

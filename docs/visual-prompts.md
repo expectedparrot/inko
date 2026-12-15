@@ -12,6 +12,13 @@ Prompt:
 
 ## Five-step infographic: `how-it-works.png`
 
+### Explicit upload and agent processing
+
+The current workflow captions distinguish scanning the QR, uploading a page, and returning to
+the coding agent to request processing. Built-in image-editing prompt:
+
+> Use case: text-localization. Correct only the workflow text in STEPS 4 and 5 of the supplied Inko infographic so viewers understand the actual steps. Keep every illustration, handwritten math expression, phone QR scan, background notes, tablet, numbered circle, colors, typography and all content in steps 1–3 unchanged. STEP 4: change the large heading from 'Scan the QR code' to 'Scan + upload'. Replace its bottom caption with exactly 'Scan the QR, then upload a photo or PDF.' arranged as two or three legible centered lines. STEP 5: preserve its heading 'Beautiful, shareable notes' and its tablet exactly. Add a centered bottom caption beneath the tablet, matching the other captions in size: 'Tell your coding agent: “Process my uploaded notes.”' on three short lines. This caption is essential: uploading alone does not trigger processing. Keep adequate white margins and extend the canvas slightly downward only if needed so no caption is clipped. No extra text, no upload form mockup, no new icons. The image should still be the same polished five-step diagram, with the missing upload and agent-processing actions now explicit.
+
 ### Scan-panel continuity
 
 The paper behind the phone repeats the handwritten calculus notes and request boxes from
