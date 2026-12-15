@@ -10,6 +10,6 @@ portable FileTree context with the reading copies, preserving the distinction be
 and AI responses. Do not include deployment credentials or QR-bearing full pages in that export.
 Use normal EDSL jobs for image extraction; a request to process includes ordinary model costs.
 Never commit credentials, personal upload links, notebooks, scans or generated responses.
-The owner-authorized excerpts and map in `docs/examples/` are a curated documentation example;
+The owner-authorized excerpts, handwriting crop, PDF screenshots and map in `docs/examples/` are a curated documentation example;
 this does not authorize adding other private notebook material.
 Run `python -m unittest discover -s tests -v` for changes affecting the workflow.

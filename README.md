@@ -41,7 +41,15 @@ Markdown, and portable FileTree. When I need more paper, extend this series.
 
 John asked for **12 lined pages** with a live upload link. He printed the notebook, wrote about a family trip, and added two requests. These are selected excerpts from the first real page and its responses, shared with his permission.
 
+Here is the **current PDF header**, with the two-box reminder printed right on the page. This screenshot is from a draft: the left placeholder becomes your personal “Scan to complete” QR after deployment. The code on the right identifies the notebook and page.
+
+![Screenshot of the current notebook PDF header: John's Notebook, an upload-code placeholder, touching instruction and context boxes, the directions “Draw two boxes for AI help: instruction above context. Write freely everywhere else,” and a notebook/page identifier labeled “Do not scan.”](docs/examples/notebook-pdf-header.png)
+
 ### 1. Put the background on paper
+
+**John's actual handwriting**, including the freehand boxes and rough map, looked like this. This is the saved writing-area crop from his uploaded page, not a recreated example.
+
+![John's handwritten Germany trip notes: flights through Frankfurt, Mannheim on June 28, Friedberg and the Alps, a boxed Ritzau Alm question, and a boxed request for a map with a rough outline and Day 1 and Day 2 blanks.](docs/examples/john-germany-handwriting.png)
 
 The notes described flights in and out of Frankfurt and a fixed stop in Mannheim on June 28. One line read:
 
@@ -66,6 +74,10 @@ Under the second instruction, he sketched a rough map and spaces for “Day 1”
 Scan **“Scan to complete”** with your phone and upload a photo or PDF. The same personal link accepts later batches, so you can use a few pages at a time. Include all four corners and both codes; the second QR is a page identifier, not another upload link.
 
 A vision-capable LLM reads the handwriting, drawings, and freehand boxes. The printed corner markers straighten the photo, and the identifier puts it in the right notebook and page.
+
+The PDF also prints the upload and photography instructions at the foot of every page:
+
+![Screenshot of the notebook PDF footer: upload a photo or PDF using the left QR, return to the same link for more pages, keep all four corners and both codes visible, keep the upload link private, print at actual size, and photograph pages flat without glare.](docs/examples/notebook-pdf-footer.png)
 
 ### 4. Get something useful back
 
