@@ -12,11 +12,14 @@ portable FileTree context with the reading copies, preserving the distinction be
 and AI responses. Do not include deployment credentials or QR-bearing full pages in that export.
 Use normal EDSL jobs for image extraction; a request to process includes ordinary model costs.
 Never commit credentials, personal upload links, notebooks, scans or generated responses.
-The owner-authorized excerpts, handwriting crop, PDF screenshots, finished HTML reading copy, browser screenshot and map in `docs/examples/` are a curated documentation example;
-this does not authorize adding other private notebook material.
+The owner-authorized Germany notebook example and paper-review walkthrough in `docs/examples/`
+are curated documentation examples. Their approved excerpts, handwriting crops, screenshots,
+reading copy and map may be committed; this does not authorize adding other private notebook
+or review material. The paper-review illustration uses a non-live demo upload QR.
 Run `python -m unittest discover -s tests -v` for changes affecting the workflow.
 
 For existing PDFs, use `inko review` and the document-review section of the guide. Compare clean
 originals with annotated scans using vision. Preserve source snapshots, show proposed diffs, and
 apply only authorized changes. Never bypass source/evidence version conflicts. Review projects
-and their user documents are private working data, not repository examples.
+and their user documents are private working data. Only the explicitly approved documentation
+excerpts listed above belong in the repository.

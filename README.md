@@ -4,7 +4,7 @@
 
 **Write on paper. Put your AI collaborator in the margin.**
 
-[Expected Parrot](https://www.expectedparrot.com/)'s Inko lets you work with your coding agent on paper. Your agent creates printable pages. You take notes, sketch ideas, and box requests beginning "**AI:**...". The agent reads your uploaded pages and returns transcriptions, answers, maps, or study material in a beautiful, shareable notebook.
+[Expected Parrot](https://www.expectedparrot.com/)'s Inko lets you work with your coding agent on paper. Your agent creates printable pages. You take notes, sketch ideas, and box requests beginning "**AI:**...". The agent reads your uploaded pages and returns transcriptions, answers, maps, or study material in a beautiful, shareable notebook. You can also print an existing PDF, mark it up by hand, and have your agent propose edits to its Markdown or other text source.
 
 **Inko is a command-line tool your coding agent operates. After uploading, return to that agent and ask it to process your notes. Uploads do not start processing automatically.**
 
@@ -12,7 +12,7 @@
 
 ![Six steps: define a notebook in conversation, print pages, write notes and boxed AI requests, scan and upload, return to the same agent to request processing, then get beautiful shareable notes. An email reminder is available when enabled.](docs/how-it-works.png)
 
-[Get started](#start-with-your-coding-agent) · [John’s example](#from-handwriting-to-a-finished-notebook) · [Writing instructions](#two-ways-to-ask-for-help) · [Use with another agent](#take-your-notebook-to-another-agent) · [Agent guide](src/inko/guides/GUIDE.md)
+[Get started](#start-with-your-coding-agent) · [Paper review](#review-a-document-on-paper) · [John’s example](#from-handwriting-to-a-finished-notebook) · [Writing instructions](#two-ways-to-ask-for-help) · [Use with another agent](#take-your-notebook-to-another-agent) · [Agent guide](src/inko/guides/GUIDE.md)
 
 ## See the result
 
@@ -48,6 +48,34 @@ a diff**. A vision model compares your scan with the clean original, separating 
 corrections from broader editorial suggestions. The agent proposes source edits for review;
 your working source stays unchanged until you approve. Version checks prevent overwriting a
 draft you edited while the paper was on your desk.
+
+**[See the illustrated paper-review walkthrough](https://www.expectedparrot.com/content/johnjhorton/inko-paper-to-markdown-walkthrough-html)** · **[Get its shareable FileTree](https://www.expectedparrot.com/content/johnjhorton/inko-paper-to-markdown-walkthrough)**
+
+John printed a nine-page blog post and uploaded a photo of the first page with five handwritten
+edits. Here he underlined an opening example and asked for something less emotionally heavy:
+
+![Close-up of John's actual handwritten comment asking for a less emotionally heavy opening example.](docs/examples/paper-review/editorial-comment.png)
+
+The agent proposed **“giving feedback to a colleague”** in place of **“calling someone whose trust
+you have just lost.”** That replacement is the agent's editorial suggestion; John's handwriting
+asked for another example. It also read his title addition, strikeouts, and replacement wording.
+
+[![Original source and proposed revisions, rendered from the saved edit plan. Removed text is red; proposed additions are blue.](docs/examples/paper-review/proposed-diff.png)](docs/examples/paper-review/proposed-diff.png)
+
+Five handwritten intentions became three source replacements. **This example stops at a proposed
+diff: the original article is unchanged.** The walkthrough includes the actual handwriting,
+upload flow, source excerpts, and exact diff. The FileTree keeps that evidence together for
+sharing or handing to another agent.
+
+<details>
+<summary>See the printable review page</summary>
+
+<img src="docs/examples/paper-review/review-sheet.png" width="550" alt="First review page with scan corners, annotation instructions, branding, and a clearly labeled demo upload QR.">
+
+This illustration uses the same source page and layout with a non-live demo QR. The original
+review had a private upload link. [Image provenance](docs/examples/paper-review/README.md).
+
+</details>
 
 ```sh
 inko review --project reviews/article --pdf article.pdf --source post.md --title "Article review"

@@ -52,3 +52,10 @@ It was verified to render in a signed-out browser without installing Inko.
 The HTML was checked for private upload URLs, credentials, local paths, scripts, and external
 image dependencies before publication. It contains no full-page QR-bearing scan. The FileTree
 above remains the portable context bundle; this separate HTML object is the readable preview.
+
+## Paper review example
+
+The [paper-review walkthrough](paper-review/README.md) documents a separate real session:
+John annotated a printed blog post, uploaded one page, and received a proposed Markdown diff.
+It includes approved handwriting and screenshot excerpts, with links to the illustrated story
+and shareable FileTree. The original article remains unchanged.
