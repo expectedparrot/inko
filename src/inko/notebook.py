@@ -97,11 +97,14 @@ def upload_survey(layout):
     question = QuestionFileUpload(
         question_name="page_1",
         question_text=f"Upload notes for {layout['title']}: one page photo or a PDF of several pages. "
-                      "You do not need to finish the notebook. Include all four corners and both QR codes. "
-                      "The page identifiers determine the page numbers; this field accepts any notebook page. "
-                      "Photograph both sides separately. Submit this batch, then return to this same personal "
-                      "link for another batch. Keep the originals. The notebook agent digitizes your notes "
-                      "and responds to boxed AI: commands, either alone or above a context box, when processing is run.")
+                      "After submitting, return to the same coding-agent conversation that created your notebook "
+                      "and say: \"I've uploaded my pages. Please process them.\" "
+                      "Your agent will fetch the uploads, digitize your notes, answer your boxed AI: requests, "
+                      "and show you the finished notebook there. Uploading alone does not start processing; "
+                      "you do not need to wait on this page for results. "
+                      "Include all four corners and both QR codes. Photograph both sides separately. "
+                      "This field accepts any notebook page; you do not need to finish the notebook. "
+                      "Keep the originals and use this same personal link for later batches.")
     agents = AgentList([Agent(name=layout["students"][0]["name"], traits={
         "student_id": OWNER, "student_name": layout["students"][0]["name"]})])
     return Survey([question]).to_dict(), agents.to_dict()
@@ -203,8 +206,10 @@ def print_pdf(layout, path, links=None, page_numbers=None):
             draw_brand(c, 28, 18)
             p.text(width-28, height-18, f"Notebook {layout['survey_id']}  /  Page {number}",
                    7, align="right", max_w=width-100)
-            p.text(width/2, height-25, "Upload a photo or PDF using the left QR. Return to the same link for more pages.",
+            p.text(width/2, height-29, "1. Scan the left QR, upload a photo or PDF, and submit.",
                    7, align="center", max_w=width-56)
+            p.text(width/2, height-25, "2. Return to your agent: \"I've uploaded my pages. Please process them.\"",
+                   7, bold=True, align="center", max_w=width-56)
             p.text(width/2, height-13, "Keep all four corners and both codes visible. Keep your upload link private.",
                    7, align="center", max_w=width-56)
             p.text(width/2, height-9, "Print at actual size. " + ("Duplex: flip on long edge. Skip the blank spacer." if layout.get("duplex")
@@ -226,6 +231,7 @@ def status(pr, layout):
             "notebook_id": layout["survey_id"], "pages": layout["n_pages"],
             "pages_digitized": sorted(map(int, index)), "print_ready": ready,
             "humanize_uuid": deployment.get("uuid"),
+            "owner_email": deployment.get("owner_email", {"status": "not_configured"}),
             "next_steps": ["inko process --project DIR --fetch --model VISION_MODEL"] if ready else
                           ["inko deploy --project DIR (or --uuid UUID to finish an existing deployment)"]}
 

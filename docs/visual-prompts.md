@@ -10,7 +10,15 @@ Prompt:
 
 > Use case: precise-object-edit. Edit the supplied Inko logo, changing only the parrot's facial expression. Keep the exact E[parrot] composition, serif E, brackets, palette, body pose, fountain pen, notebook and AI: boxes. Make the bird quietly curious and approachable, absorbed in its notebook: a naturally open round eye with a relaxed upper lid, neutral relaxed brow, and a simple natural beak without the curled human smirk or cheek grin. No raised eyebrow, half-lidded gaze, knowing smile, smugness or exaggerated babyish expression. Preserve transparent background and full-opacity colors. Keep all elements fully in frame. This is a restrained professional mascot, not a joke character.
 
-## Five-step infographic: `how-it-works.png`
+## Six-step infographic: `how-it-works.png`
+
+### Return to the agent and owner email reminder
+
+The current image makes the manual return to the agent a separate step before the finished
+notes. Email is a reminder when enabled, not a trigger for automatic processing. Earlier
+five-step revisions below are retained as the asset history. Built-in image-editing prompt:
+
+> Edit the supplied Inko workflow infographic into SIX clearly numbered horizontal steps, preserving its green/black/blue palette, white background, friendly line illustrations, handwritten calculus example and generous legible typography. Widen the canvas as needed; keep all six columns fully visible. 1 Define a notebook: laptop showing conversation only, agent 'What notebook do you need?', user 'Math seminar notes. 12 gridded pages, please.', agent 'Your notebook is ready to print.' Caption 'Tell your agent what you need.' 2 Print your pages: preserve printer and gridded pages with four registration marks and two QRs. Caption 'Your own pages. One reusable link.' 3 Write + instruct AI: preserve unboxed seminar notes and f(x)=x²; attached stacked boxes AI: Visualize this above the integral from 0 to 1 of x² dx = 1/3; separate attached pair AI: Explain this more fully above The area is 1 because f(1)=1. Caption 'Your words, sketches, and requests.' 4 Scan + upload: preserve phone scanning upper-left paper QR with the handwritten math visible on paper behind it. Caption 'Upload a photo or PDF, then submit.' 5 Return to your agent: NEW separate laptop conversation. User message exactly 'I’ve uploaded my pages. Please process them.' Agent reply 'I’ll fetch your pages and work through your requests.' Include a small envelope badge near the laptop labeled 'Email reminder when enabled'. Caption 'Continue in the same agent conversation.' This is a required manual step, not automatic analysis. 6 Beautiful, shareable notes: preserve output tablet with black source notes, blue AI visualization and explanation, correct y=x² graph on [0,1] shaded under curve, Area=1/3, and HTML PDF Markdown FileTree icons. Caption 'Read, share, or reuse with another agent.' Connect steps with gray arrows. All text readable and accurate; no extra metadata or decorative labels. Output polished README infographic. Do not imply email triggers processing.
 
 ### Explicit upload and agent processing
 

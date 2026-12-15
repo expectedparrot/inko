@@ -56,6 +56,50 @@ def enable_resubmission(uuid):
         raise InkoError("REMOTE_ERROR", "Humanize did not confirm repeat notebook uploads.", exit_code=EXIT_REMOTE)
     return result
 
+OWNER_ALERT_NAME = "Inko: new notebook pages"
+OWNER_ALERT_EVENT = "human_survey.response_submitted"
+
+
+def enable_owner_notifications(uuid):
+    """Ensure one owner email callback, including when deployment is resumed."""
+    from edsl.coop import Coop, HumanSurveyNotificationHandler
+    from edsl.coop.coop_humanize_notifications import InlineDeliveryTemplate, OwnerEmailRouteConfig
+    if not _remote(lambda: Coop().get_humanize_email_access(), "checking owner email access"):
+        raise InkoError("EMAIL_NOT_APPROVED", "Expected Parrot has not approved this account for survey email.",
+                        exit_code=EXIT_AUTH)
+    handler = HumanSurveyNotificationHandler(uuid)
+    page, callback = 1, None
+    while True:
+        listing = _remote(lambda: handler.list_callbacks(page=page), "checking notebook email alerts")
+        matches = [item for item in listing.get("callbacks", []) if item.get("name") == OWNER_ALERT_NAME]
+        if matches:
+            callback = matches[0]
+            if len(matches) != 1 or callback.get("callback_type") != OWNER_ALERT_EVENT:
+                raise InkoError("VALIDATION_ERROR", "The Inko email callback needs review.", exit_code=EXIT_VALIDATION)
+            break
+        if page >= (listing.get("total_pages") or 1):
+            break
+        page += 1
+    if callback is None:
+        route = OwnerEmailRouteConfig(
+            subject="Inko: new pages uploaded - return to your agent",
+            delivery_template=InlineDeliveryTemplate(html=
+                "<p>New pages were submitted to {{ survey_name }}.</p>"
+                "<p>Return to the coding-agent conversation that created your notebook and say:</p>"
+                "<blockquote>I've uploaded my pages. Please process them.</blockquote>"
+                "<p>Your agent will fetch the uploads, digitize the notes, answer your boxed AI: requests, "
+                "and show you the finished notebook there. Uploading does not start processing automatically.</p>"))
+        callback = _remote(lambda: handler.create_callback(
+            name=OWNER_ALERT_NAME, callback_type=OWNER_ALERT_EVENT, routes=[route]), "enabling owner email alerts")
+    callback_uuid = callback.get("callback_uuid")
+    if not callback_uuid:
+        raise InkoError("REMOTE_ERROR", "EP did not return an email callback identifier.", exit_code=EXIT_REMOTE)
+    if callback.get("is_active") is not True:
+        callback = _remote(lambda: handler.activate_callback(callback_uuid), "activating owner email alerts")
+    if callback.get("is_active") is not True:
+        raise InkoError("REMOTE_ERROR", "EP did not confirm that owner email alerts are active.", exit_code=EXIT_REMOTE)
+    return {"status": "enabled", "callback_uuid": callback_uuid}
+
 def fetch(uuid):
     from edsl.coop import Coop
     rows = _remote(lambda: Coop().get_human_survey_responses(uuid), "fetching Humanize responses")

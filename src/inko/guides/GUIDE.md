@@ -29,6 +29,24 @@ keep the notebook and `upload/links.csv` private. If deployment partially succee
 `deploy --uuid UUID` from the receipt instead of creating another survey. A failure to enable
 repeat uploads keeps the PDF in draft form. Reprint with `inko print`.
 
+When delivering the final PDF, explain the complete handoff in ordinary language:
+"Scan the left QR, upload and submit your pages, then return to this conversation and say:
+I've uploaded my pages. Please process them. I'll fetch them and show you the finished notes here."
+Uploading does not start analysis or notify this coding agent. Do not imply that scanning the QR
+alone uploads a page, that results appear on the upload form, or that the owner must know CLI
+commands. The upload form and every printed page repeat the return-to-agent instruction.
+
+Deployment also attempts to enable an email to the EP account owner on every submitted batch.
+The email tells the owner to return to their coding agent with the processing request; it does
+not perform analysis. Check `owner_email.status` in the deployment receipt and `inko status`.
+Only say alerts are enabled when the receipt says `enabled`. Email requires EP account approval,
+including owner alerts. An unavailable alert produces a warning but does not block printing or
+uploads. Tell the owner to return to the agent after uploading without waiting for email.
+After resolving approval or connection issues, retry `inko deploy --project DIR --uuid UUID`;
+setup reuses the existing Inko callback instead of creating duplicate notifications. Existing
+notebooks can use the same resume command to add alerts. It does not update already deployed
+upload-question wording; new wording applies to newly created upload surveys.
+
 Page numbers belong permanently to that notebook. Do not print the same page twice for different
 notes: a later scan of that page is a revision. A notebook is a continuing series, not a fixed
 volume. Print more pages against the same notebook identity and personal upload link:
@@ -79,6 +97,13 @@ field's internal name `page_1` does not mean notebook page 1; the printed identi
 which pages were uploaded. Submit that batch and return to the same personal link for later
 notes. You do not need to fill every notebook page. Photograph each written side separately,
 flat, without glare, with all four corners and both codes visible.
+
+After submission, the owner returns to the same coding-agent conversation and asks for processing.
+Treat "I've uploaded my pages. Please process them" as a request to fetch and analyze the uploads,
+fulfill clear boxed requests, and show the reading copies. Do not make the owner fetch responses
+or run CLI commands themselves. If resuming in a new conversation, locate the existing notebook
+project and use `inko status`; ask for its location only if it cannot be found. The project folder,
+not the chat history alone, holds the deployment and notebook state.
 
 ```bash
 inko process --project notebooks/seminar --fetch --model VISION_MODEL --extract-only
@@ -143,8 +168,9 @@ Show the HTML reading copy and link the PDF and Markdown companions and any revi
 compare consequential details to the saved images. Do not silently invent missing words or
 pair unrelated boxes. For an ambiguous request, have the owner clarify/redraw and rescan the
 page. Earlier revisions remain available. Explain that `inko process --fetch` runs when
-invoked; this package does not yet install an always-on server worker or notification service.
-Do not promise automatic processing or email on upload without a separately configured service.
+invoked; this package does not install an always-on processing worker. Owner email alerts are configured
+on EP during deployment when permitted, but they do not trigger the coding agent. Do not promise
+email delivery if notification setup was unavailable, or automatic analysis on upload.
 
 Run `inko status --project notebooks/seminar` to resume an existing notebook. For a missing
 EDSL model provider, install the inference extra matching the installed EDSL version in the

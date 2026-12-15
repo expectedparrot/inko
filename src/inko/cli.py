@@ -92,13 +92,21 @@ def deploy(args, pr):
     pr.update_meta(humanize=dict(pr.meta["humanize"], allow_resubmit=True))
     warnings, links, printed = [], None, None
     try:
+        owner_email = humanize.enable_owner_notifications(uuid)
+    except InkoError as exc:
+        owner_email = {"status": "unavailable", "reason": exc.code}
+        warnings.append(f"Owner email alerts are not enabled: {exc.message} Uploads still work. "
+                        "Return to your agent after submitting pages. "
+                        f"Retry setup with inko deploy --project {pr.root} --uuid {uuid}.")
+    pr.update_meta(humanize=dict(pr.meta["humanize"], owner_email=owner_email))
+    try:
         links = humanize.export_links(uuid, pr.path("upload", "links.csv"))
         pr.path("upload", "links.csv").chmod(0o600)
     except InkoError:
         warnings.append(f"Personal links could not be exported. Retry with inko deploy --uuid {uuid}.")
     if links:
         printed = printable(pr)
-    return {"humanize_uuid": uuid, "links_file": links, "printable": printed,
+    return {"humanize_uuid": uuid, "links_file": links, "printable": printed, "owner_email": owner_email,
             "next_steps": ["Print sheets/notebook-submit.pdf." if printed else f"Resume: inko deploy --uuid {uuid}"]}, warnings
 
 
@@ -118,7 +126,7 @@ def authenticate(pr):
 COMMANDS = {
     "create": "Create a lined, gridded or blank notebook and native survey.ep.",
     "extend": "Print the next batch in the same notebook series, using the same upload link.",
-    "deploy": "Create a reusable personal Humanize endpoint and printable notebook.",
+    "deploy": "Create a reusable upload endpoint, printable notebook, and owner email alerts when permitted.",
     "print": "Reprint an existing notebook with its live upload link.",
     "fetch": "Archive new uploads from this notebook's Humanize endpoint.",
     "process": "Extract scans with a vision model; optionally run text requests.",

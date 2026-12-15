@@ -72,7 +72,8 @@ class NotebookTest(unittest.TestCase):
                 self.assertIn("of pennies", pdf[0].get_text())
                 for label in ("AI: Critique this", "Input / context"):
                     self.assertLess(pdf[0].search_for(label)[0].y1, 46*72/25.4)
-                self.assertIn("Upload a photo or PDF using the left QR", pdf[0].get_text())
+                self.assertIn("Scan the left QR, upload a photo or PDF, and submit.", pdf[0].get_text())
+                self.assertIn("I've uploaded my pages. Please process them.", pdf[0].get_text())
                 self.assertNotIn("answer sheet", pdf[0].get_text())
             with pymupdf.open(self.final_pdf()) as pdf:
                 self.assertTrue(all("DRAFT" not in p.get_text() for p in pdf))
@@ -108,15 +109,32 @@ class NotebookTest(unittest.TestCase):
         self.assertFalse(self.pr.path("sheets", "notebook-submit.pdf").exists())
         with patch.object(humanize, "deploy") as deploy, \
                 patch.object(humanize, "enable_resubmission") as repeat, \
+                patch.object(humanize, "enable_owner_notifications", return_value={"status": "enabled", "callback_uuid": "alert"}) as alerts, \
                 patch.object(humanize, "export_links", side_effect=export):
             result = self.command("deploy", "--uuid", "demo")
             deploy.assert_not_called()
             repeat.assert_called_once_with("demo")
+            alerts.assert_called_once_with("demo")
         self.assertTrue(result["printable"]["print_ready"])
+        self.assertEqual(self.command("status")["owner_email"]["status"], "enabled")
         self.assertTrue(self.command("status")["print_ready"])
         self.assertTrue(self.command("print")["print_ready"])
         self.command("create", code=5)
         self.command("read", code=2)
+
+        # Email approval is optional for uploads; a failed setup must be visible and retryable.
+        with patch.object(humanize, "enable_resubmission"), \
+                patch.object(humanize, "enable_owner_notifications", side_effect=InkoError("EMAIL_NOT_APPROVED", "Email not approved")), \
+                patch.object(humanize, "export_links", side_effect=export):
+            output = StringIO()
+            with redirect_stdout(output):
+                code = cli.main(["deploy", "--uuid", "demo", "--project", str(self.pr.root)])
+            receipt = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertTrue(receipt["data"]["printable"]["print_ready"])
+        self.assertEqual(receipt["data"]["owner_email"]["status"], "unavailable")
+        self.assertTrue(any("Email not approved" in warning for warning in receipt["warnings"]))
+        self.assertEqual(self.command("status")["owner_email"]["reason"], "EMAIL_NOT_APPROVED")
 
     def test_enable_resubmit_checks_server_response(self):
         with patch("edsl.coop.Coop.patch_human_survey_agent_list", return_value={"allow_resubmit": True}) as update:

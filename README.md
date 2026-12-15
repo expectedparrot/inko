@@ -10,7 +10,7 @@
 
 <br clear="all">
 
-![Five steps: define a notebook in conversation, print pages, write notes and boxed AI requests, scan the QR and upload a photo or PDF, then ask your coding agent to process the notes.](docs/how-it-works.png)
+![Six steps: define a notebook in conversation, print pages, write notes and boxed AI requests, scan and upload, return to the same agent to request processing, then get beautiful shareable notes. An email reminder is available when enabled.](docs/how-it-works.png)
 
 [Get started](#start-with-your-coding-agent) · [John’s example](#from-handwriting-to-a-finished-notebook) · [Writing instructions](#two-ways-to-ask-for-help) · [Use with another agent](#take-your-notebook-to-another-agent) · [Agent guide](src/inko/guides/GUIDE.md)
 
@@ -34,7 +34,7 @@ You’ll need:
 Copy this single-line prompt into your coding agent’s chat. The agent handles installation, sign-in, and the `inko` commands; it asks you what notebook you want and shows a draft before creating the final printable PDF.
 
 ```text
-Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. Install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. After I upload, remind me to return here and ask you to process my notes; uploading alone does not start processing. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
+Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. Install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. Tell me whether owner email alerts were enabled, and explain any setup warning. After I upload, remind me to return here and ask you to process my notes; uploading alone does not start processing. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
 ```
 
 ## Two ways to ask for help
@@ -54,7 +54,11 @@ The printed header reminds you of both forms. This is the top of a full page; th
 
 1. **Scan the left “Scan to complete” QR** with your phone. It opens your personal submission form.
 2. **Upload and submit a full-page photo or a PDF batch.** Include all four corners and both codes. Photograph each written side separately; the QR scan itself does not upload the page.
-3. **Return to your coding agent and say “Process my uploaded notes.”** The agent fetches the uploads, uses a vision-capable model to read handwriting and drawings, fulfills your boxed requests, and gives you the finished notebook.
+3. **Return to the same coding-agent conversation and say “I’ve uploaded my pages. Please process them.”** The agent fetches the uploads, uses a vision-capable model to read handwriting and drawings, fulfills your boxed requests, and gives you the finished notebook.
+
+Deployment enables an email to the notebook’s Expected Parrot account owner after each submission, with a reminder to return to the agent. Survey email requires EP account approval; if setup cannot enable it, the agent tells you. You can still upload and request processing without waiting for email.
+
+The upload page receives your files; your agent produces and shows the finished notes back in the conversation. You do not need to wait on the upload page or run any commands yourself.
 
 You can submit a few pages at a time and return to the same link for later batches. Keep the personal link private. These upload and photography instructions also appear at the foot of every printed page.
 
@@ -79,7 +83,15 @@ His background notes established flights through Frankfurt, Mannheim on June 28,
 
 After John uploaded the page and asked for processing, the agent read the notes and researched the lodge’s official website. The answer included sources and distinguished advertised prices from availability for his dates.
 
-For the second request, it generated this **map and itinerary**, keeping Mannheim on June 28 fixed. It confirmed that John meant Friedberg in Hesse and treated Vienna as optional. Other dates were illustrative.
+For the second request, it generated this **map and itinerary**, keeping Mannheim on June 28 fixed. It treated Vienna as optional; other dates were illustrative.
+
+The agent also paused over an ambiguous place name before drawing the route:
+
+> **Agent:** Which Friedberg do you mean?
+>
+> **John:** Friedberg, Hesse (near Frankfurt).
+
+The agent’s question is shortened here; John’s reply is verbatim. That clarification became a constraint for the map, rather than a guess hidden in the result.
 
 ![AI-generated map of John’s Frankfurt, Friedberg, Alps, and Mannheim route, with Vienna as an optional detour.](docs/examples/germany-trip-map.png)
 
