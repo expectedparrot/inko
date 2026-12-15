@@ -18,7 +18,11 @@ reading copy and map may be committed; this does not authorize adding other priv
 or review material. The paper-review illustration uses a non-live demo upload QR.
 Run `python -m unittest discover -s tests -v` for changes affecting the workflow.
 
-For existing PDFs, use `inko review` and the document-review section of the guide. Compare clean
+For document review, prefer starting in the owner's source project: discover the current document
+and its build instructions, build and inspect its PDF, then use `inko review` with both `--pdf`
+and `--source`. Keep the source, assets, and build context available through revision and rebuild.
+The agent orchestrates the build; Inko does not discover or execute project build commands.
+PDF-only annotation reports remain supported. Read the document-review section of the guide. Compare clean
 originals with annotated scans using vision. Preserve source snapshots, show proposed diffs, and
 apply only authorized changes. Never bypass source/evidence version conflicts. Review projects
 and their user documents are private working data. Only the explicitly approved documentation

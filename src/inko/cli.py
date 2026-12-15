@@ -129,7 +129,7 @@ def authenticate(pr):
 
 COMMANDS = {
     "create": "Create a lined, gridded or blank notebook and native survey.ep.",
-    "review": "Turn an existing PDF into a paper review copy; optionally attach its text source.",
+    "review": "Review a document from its source project: build its PDF, then attach --pdf and --source. PDF-only reports also supported.",
     "revise": "Propose source edits from document annotations, with an exact diff.",
     "apply": "Apply an approved proposal to a working source, refusing changed source versions.",
     "extend": "Print the next batch in the same notebook series, using the same upload link.",
@@ -147,7 +147,7 @@ COMMANDS = {
 
 
 def parser():
-    root = Parser(prog="inko", description="A paper notebook with an AI collaborator.")
+    root = Parser(prog="inko", description="Paper notebooks and handwritten document review with your coding agent.")
     root.add_argument("--project", default=".")
     subs = root.add_subparsers(dest="command")
     for name, help in COMMANDS.items():
@@ -160,8 +160,8 @@ def parser():
                 sub.add_argument("--pages", type=int, default=12)
                 sub.add_argument("--style", choices=["lined", "gridded", "blank"], default="lined")
             else:
-                sub.add_argument("--pdf", required=True)
-                sub.add_argument("--source", help="Optional UTF-8 source file, e.g. Markdown or LaTeX.")
+                sub.add_argument("--pdf", required=True, help="Complete PDF built from the current document source using its project's tools.")
+                sub.add_argument("--source", help="Recommended: the UTF-8 source that produced the PDF, e.g. Markdown or LaTeX. Omit for PDF-only annotation reports. Read inko guide for the source-project workflow.")
             sub.add_argument("--paper", choices=["letter", "a4"], default="letter")
             sub.add_argument("--duplex", action="store_true")
             sub.add_argument("--deploy", action="store_true")
