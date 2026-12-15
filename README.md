@@ -127,6 +127,36 @@ The printed header reminds you of both forms. This is the top of a full page; th
 
 [![Top of a printed notebook page, with a demo submission QR, a standalone AI command, stacked instruction and context boxes, and a separate page identifier.](docs/examples/notebook-pdf-header-framed.png)](docs/examples/notebook-pdf-header.png)
 
+### What can you do with two boxes?
+
+Use the same structure every time: **the top box says what to do; the bottom box holds what to
+work with.** Draw them stacked, sharing a border. These are examples to adapt, not special
+commands to memorize.
+
+| Use it for | Top box: your instruction | Bottom box: your content |
+| --- | --- | --- |
+| Understanding | **AI: Explain this simply, with an example** | A difficult passage or equation |
+| Checking your work | **AI: Check each step and explain the first mistake** | Your calculation or derivation |
+| Visualizing | **AI: Visualize this** | An integral, a process, data, or a rough sketch |
+| Studying | **AI: Make five practice questions; put answers at the end** | Class or seminar notes |
+| Testing an idea | **AI: Critique this—focus on the weakest assumption** | An argument, hypothesis, or proposal |
+| Researching | **AI: Find evidence for and against this; cite your sources** | A claim or research question |
+| Writing | **AI: Make this clearer while keeping my voice** | A rough paragraph |
+| Translating | **AI: Translate this into French; explain any tricky phrases** | Text you've written or copied |
+| Planning | **AI: Turn this into a practical plan** | A goal, constraints, and rough ideas |
+| Making decisions | **AI: Compare these options against my priorities** | Alternatives and what matters to you |
+| Organizing | **AI: Extract decisions, open questions, and next actions** | Meeting notes |
+| Connecting ideas | **AI: Connect this to my earlier notes on this topic** | A new observation, with the relevant page or topic named |
+
+Put preferences in the top box too: “Keep it under 100 words,” “Give me hints before the answer,”
+or “Make a diagram and explain it.” The bottom box can contain handwriting, math, drawings, or
+a mixture. You can box something you've already written and add the instruction box above it.
+
+After you upload and return to your agent, it works through the requests using the tools and
+context available to it. For connections to earlier notes, keep those notes in the project or
+give the agent their FileTree. Your transcribed content and the AI's responses remain distinct
+in the finished notebook.
+
 ## From paper back to your agent
 
 1. **Scan the left “Scan to complete” QR** with your phone. It opens your personal submission form.
