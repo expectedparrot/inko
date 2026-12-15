@@ -70,7 +70,7 @@ def build(pr, title, owner, pages=12, style="lined", paper="letter", duplex=Fals
     layout = dict(sheets.page_geometry(width, height), version=1, survey_id=uuid4().hex[:12],
                   title=title.strip(), students=owners, n_pages=pages, paper=paper, questions=[],
                   align_marks=[], duplex=duplex, collection_mode="humanize",
-                  notebook={"style": style, "content_box": [20, 84, width-20, height-32],
+                  notebook={"style": style, "content_box": [20, 55, width-20, height-32],
                             "markup_version": 1})
     pr.save(layout, "sheets", "layout.json")
     pr.update_meta(kind="notebook", title=title.strip(), paper=paper, duplex=duplex, handout=False,
@@ -102,16 +102,47 @@ def upload_survey(layout):
     return Survey([question]).to_dict(), agents.to_dict()
 
 
-def print_pdf(layout, path, links=None):
+def extend(pr, pages=12, links=None):
+    """Append a batch to this notebook's page series without redeploying its upload survey."""
+    layout = require(pr)
+    if not 1 <= pages <= 200:
+        sheets.die("Choose 1 to 200 additional pages per print batch.")
+    first = layout["n_pages"] + 1
+    updated = dict(layout, n_pages=layout["n_pages"] + pages)
+    survey = pr.load("survey.json", required="The notebook definition is missing.")
+    survey = dict(survey, questions=list(survey["questions"]) + [
+        dict(question_type="free_text", question_name=f"notes_{i}",
+             question_text=f"Notebook page {i}: notes and explicit AI: box pairs.")
+        for i in range(first, updated["n_pages"]+1)])
+    name = f"notebook-{first:03d}-{updated['n_pages']:03d}" + (".pdf" if links else "-draft.pdf")
+    target = pr.path("sheets", name)
+    with tempfile.TemporaryDirectory(dir=pr.root) as temporary:
+        folder = Path(temporary)
+        save_survey(survey, folder / "survey.ep")
+        print_pdf(updated, folder / name, links, range(first, updated["n_pages"]+1))
+        (folder / "survey.ep").replace(pr.path("survey.ep"))
+        pr.save(survey, "survey.json")
+        pr.save(updated, "sheets", "layout.json")
+        (folder / name).replace(target)
+    return {"pdf": str(target), "notebook_id": layout["survey_id"], "first_page": first,
+            "last_page": updated["n_pages"], "pages_added": pages, "print_ready": bool(links),
+            "next_steps": ["Print this new batch. Keep using the same personal upload link." if links
+                           else "Deploy the notebook to add its upload link before printing."]}
+
+
+def print_pdf(layout, path, links=None, page_numbers=None):
     from reportlab.pdfgen import canvas
     width, height = layout["page_mm"]
+    page_numbers = list(range(1, layout["n_pages"]+1) if page_numbers is None else page_numbers)
+    if not page_numbers or any(not 1 <= n <= layout["n_pages"] for n in page_numbers) or len(set(page_numbers)) != len(page_numbers):
+        sheets.die("Choose distinct page numbers belonging to this notebook.")
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as folder:
         target = Path(folder) / path.name
         c = canvas.Canvas(str(target), pagesize=(width*mm, height*mm))
         c.setTitle(layout["title"])
         p = sheets.Page(c, height)
-        for number in range(1, layout["n_pages"]+1):
+        for number in page_numbers:
             if not links:
                 draw_draft(c, width, height)
             sheets.draw_identifiers(p, layout, OWNER, number)
@@ -131,27 +162,18 @@ def print_pdf(layout, path, links=None):
             room = qx-70
             p.text(65, 14, layout["title"], 15, bold=True, max_w=room)
             p.text(65, 20, layout["students"][0]["name"], 10, max_w=room)
-            for i, line in enumerate([
-                'Scan "Scan to complete" to upload notes.' if links else "DRAFT - NOT READY TO PRINT",
-                "Upload one photo or a PDF of several pages.",
-                "Return to the same link for more uploads.",
-                "Keep all four corners and both codes visible.",
-            ]):
-                p.text(65, 28+i*4, line, 8, max_w=room)
             # The legend is outside the crop sent to the model, so its example is never executed.
             c.setLineWidth(.7)
-            c.rect(20*mm, (height-62)*mm, 36*mm, 10*mm)
-            c.rect(20*mm, (height-77)*mm, 36*mm, 15*mm)
-            p.text(38, 58.5, "AI: Critique this", 8, bold=True, align="center")
-            p.text(38, 70.5, "Input / context", 8, align="center")
+            c.rect(65*mm, (height-33)*mm, 27*mm, 8*mm)
+            c.rect(65*mm, (height-45)*mm, 27*mm, 12*mm)
+            p.text(78.5, 30.5, "AI: Critique this", 7, bold=True, align="center")
+            p.text(78.5, 40.5, "Input / context", 7, align="center")
             for i, line in enumerate([
-                "Write anywhere below. Draw two boxes around a request:",
-                "TOP: start with AI: and an instruction (e.g. Translate to French).",
-                "BOTTOM: the notes, passage or drawing to work on.",
-                "Keep each pair together on one page. Repeat for more requests.",
-                "Unboxed notes are digitized; AI responses appear in your companion.",
+                "Draw two boxes for AI help:",
+                "instruction above context.",
+                "Write freely everywhere else.",
             ]):
-                p.text(62, 55+i*5, line, 8, max_w=width-82)
+                p.text(96, 29+i*6, line, 7.5, max_w=qx-100)
             x0, y0, x1, y1 = layout["notebook"]["content_box"]
             c.saveState()
             c.setStrokeGray(.86)
@@ -172,15 +194,17 @@ def print_pdf(layout, path, links=None):
                 c.rect(x0*mm, (height-y1)*mm, (x1-x0)*mm, (y1-y0)*mm)
             c.restoreState()
             draw_brand(c, 28, 18)
-            p.text(width-28, height-18, f"Notebook {layout['survey_id']}  /  Page {number} of {layout['n_pages']}",
+            p.text(width-28, height-18, f"Notebook {layout['survey_id']}  /  Page {number}",
                    7, align="right", max_w=width-100)
-            p.text(width/2, height-13, "Keep your upload link private. AI: requests produce text; they do not send messages or run commands.",
+            p.text(width/2, height-25, "Upload a photo or PDF using the left QR. Return to the same link for more pages.",
+                   7, align="center", max_w=width-56)
+            p.text(width/2, height-13, "Keep all four corners and both codes visible. Keep your upload link private.",
                    7, align="center", max_w=width-56)
             p.text(width/2, height-9, "Print at actual size. " + ("Duplex: flip on long edge. Skip the blank spacer." if layout.get("duplex")
                                                               else "Print single-sided. Photograph pages flat, without glare."),
                    7, align="center", max_w=width-56)
             c.showPage()
-        if layout.get("duplex") and layout["n_pages"] % 2:
+        if layout.get("duplex") and len(page_numbers) % 2:
             sheets.draw_spacer(c, height, width, draft=not links)
         c.save()
         target.chmod(0o600)
@@ -527,6 +551,9 @@ def _render(pr, layout, index):
         for name in ("notes.md", "notes.pdf", "notes.html"):
             (tmp / name).chmod(0o600)
             (tmp / name).replace(folder / name)
+    from .context import export
+    context = export(pr)
     return {"markdown": str(folder / "notes.md"), "pdf": str(folder / "notes.pdf"),
             "html": str(folder / "notes.html"),
+            "filetree": context["filetree"],
             "index": str(folder / "index.json")}

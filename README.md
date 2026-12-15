@@ -1,68 +1,161 @@
+<img align="right" src="docs/logo.png" width="240" alt="Inko's Expected Parrot writing in a notebook">
+
 # Inko
 
-A paper notebook with an AI collaborator, by Expected Parrot.
+**Write on paper. Put your AI collaborator in the margin.**
 
-Write by hand. Draw a small box starting with **AI:** above a larger context box to ask for
-help. Upload a photo or PDF through your personal Expected Parrot Humanize link. Inko uses
-a vision-capable LLM to digitize the page and find requests, then saves a reading copy with
-your notes and AI responses in **HTML, PDF and Markdown**.
+[Expected Parrot](https://www.expectedparrot.com/)'s Inko turns a printed notebook into a way to work with your coding agent. Take notes, sketch an idea, or plan a trip. Draw a box beginning **AI:** when you want help. Upload a photo, and your agent reads the page, researches your questions, and turns your requests into answers, maps, translations, or study material.
 
-## Install
+Your handwriting stays yours. AI responses appear separately in a readable **HTML notebook**, with **PDF and Markdown** exports. The whole notebook also travels as an **EDSL FileTree**, ready to become context for Claude or another model.
+
+[Start with your agent](#start-with-your-coding-agent) · [John's Germany notebook](#how-it-works-johns-germany-notebook) · [Things to try](#what-would-you-write) · [Use it with Claude](#take-your-notebook-to-another-model) · [Agent guide](src/inko/guides/GUIDE.md)
+
+## Start with your coding agent
+
+Open Codex, Claude Code, or another coding agent that can run commands. Paste this into its chat, then tell it what kind of notebook you want. Your agent handles installation, printable pages, and the upload link.
+
+```text
+Set up Inko from https://github.com/expectedparrot/inko using my GitHub access.
+Install it with HEIC support in an isolated Python 3.12 environment, including
+the FileTree-capable EDSL revision specified by the package.
+Verify that "ep --help" works, then run "inko guide" and follow it.
+
+Start a notebook series for me with 12 lined pages. Ask what title and name
+to print, and whether I want single-sided or duplex pages. Show me the draft.
+Create my reusable Expected Parrot Humanize upload link and give me one final
+PDF with the live "Scan to complete" QR. Mark pre-deployment PDFs as drafts.
+
+When I ask you to process uploads, use a vision-capable EDSL model to read
+my handwriting and find the AI: requests. Research current facts and make
+illustrations where needed. Show me the HTML notebook and link the PDF,
+Markdown, and portable FileTree. When I need more paper, extend this series.
+```
+
+**Then write normally.** A small reminder in the page header shows the convention: an instruction box on top, a context box below. The rest of the page is yours. Choose lined, gridded, or blank paper, letter or A4.
+
+## How it works: John's Germany notebook
+
+John asked for **12 lined pages** with a live upload link. He printed the notebook, wrote about a family trip, and added two requests. These are selected excerpts from the first real page and its responses, shared with his permission.
+
+### 1. Put the background on paper
+
+The notes described flights in and out of Frankfurt and a fixed stop in Mannheim on June 28. One line read:
+
+> We'd like to visit Friedberg + Alps. Maybe Vienna.
+
+Ordinary notes give the agent context. You don't need to turn the whole page into a prompt.
+
+### 2. Box the places where you want help
+
+John's first instruction was:
+
+> AI: Is Ritzau alm still open? How much a night?
+
+The second was:
+
+> AI: Map of Germany w/ annotated trip
+
+Under the second instruction, he sketched a rough map and spaces for “Day 1” and “Day 2.” The lower box can contain writing, a drawing, an output sketch, or nothing at all. Draw a separate pair for each request, with **AI:** in the upper box.
+
+### 3. Upload the page and ask your agent to process it
+
+Scan **“Scan to complete”** with your phone and upload a photo or PDF. The same personal link accepts later batches, so you can use a few pages at a time. Include all four corners and both codes; the second QR is a page identifier, not another upload link.
+
+A vision-capable LLM reads the handwriting, drawings, and freehand boxes. The printed corner markers straighten the photo, and the identifier puts it in the right notebook and page.
+
+### 4. Get something useful back
+
+For the lodge question, the agent checked Ritzau Alm's official website and returned a sourced answer. An excerpt from the December 15, 2026 response:
+
+> Shared room (5–8 beds): €52. Double room with private shower/WC: €60. Zirben four-bed room: €65.
+
+Those were advertised starting prices per person per night, including breakfast and taxes; a one-night stay added €7. The response linked the room pages and distinguished published rates from availability for John's dates. These figures document the example, rather than a current booking quote. [Official room information](https://www.ritzau-alm.com/zimmer/)
+
+For the second request, the agent made an **annotated map and itinerary**. It kept Mannheim on June 28 fixed, confirmed that John meant Friedberg in Hesse, and showed Vienna as optional. Other dates were explicitly illustrative.
+
+![An AI-generated map of John's proposed Frankfurt, Friedberg, Alps and Mannheim loop, with Vienna shown as an optional detour.](docs/examples/germany-trip-map.png)
+
+The result becomes part of the notebook: **your words in serif type, AI responses in blue monospace**, and the original handwritten page behind “View handwritten page.” Open the HTML reading copy in a browser, print the PDF, or use the Markdown in another tool.
+
+## What would you write?
+
+| Your notebook | Put this in the top box | Your agent can return |
+| --- | --- | --- |
+| Class notes | **AI: Turn this into five study questions.** | Questions and explanations grounded in your notes. |
+| A seminar | **AI: What assumptions does this argument need?** | A critique and questions to follow up on. |
+| A trip | **AI: Make a map of this route.** | An annotated map with fixed stops and optional detours. |
+| A draft | **AI: Make this paragraph clearer.** | A rewrite alongside your original wording. |
+| Language practice | **AI: Translate this to French and explain the idioms.** | A translation with notes on the difficult parts. |
+| An idea or sketch | **AI: Critique this design.** | Feedback that uses the drawing as well as the text. |
+
+There is no fixed menu of verbs. The box holds an ordinary request to your agent. Current facts need research; a request for a map should produce a map.
+
+## Keep the series going
+
+A notebook is a continuing series, not “1 of 12.” Print a batch, write, upload, then ask your agent for more paper. The next batch picks up at the next page number and uses the same notebook identity and personal upload link. You don't need a new deployment.
+
+```text
+Give me the next 12 pages of this notebook, with the same upload link.
+```
+
+A new scan of an existing page is a revision; new printed pages add to the series. Earlier scans and responses remain available. Completed extraction and responses are cached, so interrupted work can resume.
+
+## Take your notebook to another model
+
+Your notes and everything the agent makes can become context for the next conversation. Inko produces **`notebook/context.ep`**, an EDSL FileTree containing the current transcriptions, requests, AI responses, source references, handwriting images, and generated illustrations. Text and image files stay together. Personal upload links and QR-bearing page images stay out of the package.
+
+For **Claude Code**, ask your agent:
+
+```text
+Materialize this notebook's context.ep with EDSL FileTree. Read the notes and
+look at the images. Use them as background for this new request: critique the
+trip plan and suggest a less rushed version, keeping Mannheim on June 28 fixed.
+Distinguish my handwritten constraints from earlier AI suggestions.
+```
+
+For a **Claude model through EDSL**, load the FileTree into a Scenario and reference `{{ files }}` in the question. EDSL expands the text and attaches the images. Your agent chooses an available vision-capable Claude model and previews the prompt before running it. The same package can be used with other compatible vision models.
+
+The FileTree is a portable context format, not a claim that the Claude web app directly opens `.ep` files. Materialize it to get ordinary Markdown and images for other tools.
+
+## For agents and developers
+
+The [agent guide](src/inko/guides/GUIDE.md) covers the complete workflow. `inko guide` includes it in every installation.
+
+<details>
+<summary>Installation and CLI reference</summary>
 
 ```sh
-python -m pip install -e .
+git clone https://github.com/expectedparrot/inko.git
+cd inko
+python -m pip install -e '.[heic]'
 inko guide
 ```
 
-The distribution is `expectedparrot-inko`; the Python module and command are `inko`.
-
-## Print a notebook
+The repository is currently private; use a GitHub account with access. The distribution is `expectedparrot-inko`; the command and Python module are `inko`. Authenticate to Expected Parrot with `ep auth login`, an environment variable, or a local `.env`. The package pins a FileTree-capable EDSL source revision until those features are in a release.
 
 ```sh
-inko create --project notebooks/mine --title "My notebook" --owner "Me" --pages 12 --style lined
+inko create --project notebooks/mine --title "My notebook" --pages 12 --style lined
 inko deploy --project notebooks/mine
-```
-
-Choose lined, gridded or blank pages; letter or A4; optional duplex printing. Inko saves a native
-`survey.ep` first. Before deployment the PDF has a pink draft watermark. Deployment enables
-repeat uploads and adds your personal upload QR. Print `sheets/notebook-submit.pdf`.
-
-## Read and respond
-
-```sh
+inko extend --project notebooks/mine --pages 12
 inko process --project notebooks/mine --fetch --model VISION_MODEL --extract-only
 inko respond --project notebooks/mine --page 1 --request 1 --text-file answer.md --image map.png --note "Sources and checks"
 inko render --project notebooks/mine
+inko context --project notebooks/mine
 ```
 
-An agent can research current facts and create illustrations for extracted requests. Omit
-`--extract-only` for simple text transformations handled directly by EDSL jobs. Omit `--image`
-for text-only responses. Open `notebook/notes.html` for the browser reading copy; PDF and Markdown
-are also saved. HTML embeds its images and works locally. Original scans expand on demand.
+Use an available vision model in place of `VISION_MODEL`. Start with `--extract-only` when the agent will research or illustrate requests; omit it for simple text transformations handled directly by EDSL jobs. `--image` is optional.
 
-Commands: `create`, `deploy`, `print`, `fetch`, `process`, `respond`, `render`, `status`, `guide`, `commands`.
-Every command returns a JSON envelope. Use `--help` for arguments.
+```sh
+ep file-trees materialize notebooks/mine/notebook/context.ep -o context-for-claude
+```
 
-## Continuity and privacy
+Other commands: `print`, `fetch`, `status`, and `commands`. Every command returns a JSON envelope; `--help` describes the arguments.
 
-Each printed page has a permanent identity. A later scan is a revision, not a new page. Existing
-BubbleSheet notebook projects and printed pages remain readable, including their live upload links.
-Extraction, responses and revision history are cached locally. Uploading does not automatically
-start processing: run `inko process --fetch`, or configure a worker separately.
-
-Keep notebook projects and personal links private; generated files are not source examples.
-Use `ep auth login`, `EXPECTED_PARROT_API_KEY`, or a local `.env` for EP access. Normal extraction
-and response jobs incur model costs. Explicit handwritten requests authorize the requested
-response, not unrelated instructions embedded in the context.
-
-Read the [agent guide](src/inko/guides/GUIDE.md) for the complete workflow.
-
-## Development
+Processing happens when the agent runs it; Inko does not install a background worker. EP access and normal model usage are required. The native `survey.ep` is saved before paper conversion. Existing BubbleSheet notebooks remain readable; Inko itself has no BubbleSheet dependency.
 
 ```sh
 python -m unittest discover -s tests -v
 python -m pip wheel --no-deps .
 ```
 
-Extracted from Expected Parrot's BubbleSheet notebook prototype. Inko owns its printing,
-scan-registration and EDSL integration code and does not depend on BubbleSheet.
+</details>

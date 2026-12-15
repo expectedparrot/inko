@@ -57,6 +57,7 @@ class NotebookTest(unittest.TestCase):
             self.pr = Project(self.root / style)
             result = self.build(3, style, duplex=True)
             self.assertFalse(result["print_ready"])
+            self.assertEqual(self.pr.layout()["notebook"]["content_box"][1], 55)
             self.assertEqual(len(Survey.load(str(self.pr.path("survey.ep"))).questions), 3)
             upload = Survey.load(str(self.pr.path("upload", "upload_survey.ep")))
             self.assertEqual([q.question_name for q in upload.questions], ["page_1"])
@@ -65,11 +66,15 @@ class NotebookTest(unittest.TestCase):
                 self.assertTrue(all("DRAFT" in p.get_text() for p in pdf))
                 self.assertIn("AI: Critique this", pdf[0].get_text())
                 self.assertIn("Input / context", pdf[0].get_text())
+                for label in ("AI: Critique this", "Input / context"):
+                    self.assertLess(pdf[0].search_for(label)[0].y1, 46*72/25.4)
+                self.assertIn("Upload a photo or PDF using the left QR", pdf[0].get_text())
                 self.assertNotIn("answer sheet", pdf[0].get_text())
             with pymupdf.open(self.final_pdf()) as pdf:
                 self.assertTrue(all("DRAFT" not in p.get_text() for p in pdf))
                 for i, page in enumerate(list(pdf)[:3], 1):
-                    self.assertIn(f"Page {i} of 3", page.get_text())
+                    self.assertIn(f"Page {i}", page.get_text())
+                    self.assertNotIn("of 3", page.get_text())
                     self.assertIn("expectedparrot.com", page.get_text())
                     self.assertIn("Do not scan", page.get_text())
                     self.assertLess(page.get_links()[0]["from"].x1, self.pr.layout()["qr_mm"][0]*72/25.4-200)
@@ -117,9 +122,55 @@ class NotebookTest(unittest.TestCase):
             with self.assertRaises(InkoError):
                 humanize.enable_resubmission("demo")
 
+    def test_extend_keeps_series_and_upload_endpoint(self):
+        from edsl import Survey
+        self.build(2, duplex=True)
+        old_layout = self.pr.layout()
+        old_scan = self.final_pdf()
+        with patch("inko.writing.ask", return_value=extraction()):
+            self.command("process", old_scan, "--model", "vision")
+        old_index = self.pr.load("notebook", "index.json")
+        self.pr.update_meta(humanize={"uuid": "demo", "form_id": old_layout["survey_id"], "allow_resubmit": True})
+        with self.pr.path("upload", "links.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["student_id", "student_name", "url"])
+            writer.writeheader()
+            writer.writerow(dict(student_id="owner", student_name="Private notes",
+                url="https://www.expectedparrot.com/respond/human-surveys/demo?token=private"))
+        upload_definition = self.pr.path("upload", "upload_survey.ep").read_bytes()
+        with patch.object(humanize, "deploy") as deploy, patch("inko.writing.ask") as ask:
+            result = self.command("extend", "--pages", "3")
+            deploy.assert_not_called()
+            ask.assert_not_called()
+        self.assertTrue(result["print_ready"])
+        self.assertEqual((result["first_page"], result["last_page"]), (3, 5))
+        self.assertEqual(self.pr.layout()["survey_id"], old_layout["survey_id"])
+        self.assertEqual(self.pr.meta["humanize"]["uuid"], "demo")
+        self.assertEqual(self.pr.path("upload", "upload_survey.ep").read_bytes(), upload_definition)
+        self.assertEqual([q.question_name for q in Survey.load(str(self.pr.path("survey.ep"))).questions],
+                         [f"notes_{i}" for i in range(1, 6)])
+        with pymupdf.open(result["pdf"]) as pdf:
+            self.assertEqual(len(pdf), 4)
+            self.assertTrue(all(f"Page {i+3}" in pdf[i].get_text() for i in range(3)))
+            self.assertNotIn("DRAFT", pdf[0].get_text())
+        with patch("inko.writing.ask", return_value=extraction()) as ask:
+            processed = self.command("process", old_scan, result["pdf"], "--model", "vision")
+            self.assertEqual(ask.call_count, 3)
+        self.assertEqual(processed["pages_digitized"], [1, 2, 3, 4, 5])
+        self.assertEqual({k: self.pr.load("notebook", "index.json")[k] for k in old_index}, old_index)
+        self.command("extend", "--pages", "0", code=5)
+
+    def test_undeployed_extension_stays_draft(self):
+        self.build(1)
+        result = self.command("extend", "--pages", "1")
+        self.assertFalse(result["print_ready"])
+        with pymupdf.open(result["pdf"]) as pdf:
+            self.assertEqual(len(pdf), 1)
+            self.assertIn("Page 2", pdf[0].get_text())
+            self.assertIn("DRAFT", pdf[0].get_text())
+
     def test_standalone_cli_and_local_render(self):
         commands = {item["name"] for item in self.command("commands")["commands"]}
-        self.assertEqual(commands, {"create", "deploy", "print", "fetch", "process", "respond", "render", "status", "guide", "commands"})
+        self.assertEqual(commands, {"create", "extend", "deploy", "print", "fetch", "process", "respond", "render", "context", "status", "guide", "commands"})
         guide = self.command("guide")["instructions"]
         self.assertIn("inko create", guide)
         self.assertNotIn("inko guide --written", guide)
@@ -171,12 +222,14 @@ class NotebookTest(unittest.TestCase):
         with pymupdf.open(original) as pdf:
             width = pdf[0].rect.width
             pdf[0].draw_rect(pymupdf.Rect(width-34, 300, width-20, 320), color=(0, 0, 0), fill=(0, 0, 0))
+            pdf[0].draw_rect(pymupdf.Rect(100, 170, 120, 182), color=(0, 0, 0), fill=(0, 0, 0))
             pdf.save(scan)
 
         def model_call(model, task, payload, image):
             self.assertEqual(task, notebook.EXTRACT)
             pixels = np.asarray(Image.open(image))
             self.assertTrue((pixels[:, -120:] < 50).any(), "Margin handwriting was clipped")
+            self.assertTrue((pixels[:140, :] < 50).any(), "Writing below the compact header was clipped")
             return extraction(pair("AI: Make a map", context=""))
 
         with patch("inko.writing.ask", side_effect=model_call) as ask:
@@ -217,6 +270,27 @@ class NotebookTest(unittest.TestCase):
         self.assertEqual(result["requests_completed"], 1)
         record = self.pr.load(self.pr.load("notebook", "index.json")["1"])
         self.assertEqual(record["response_sources"]["1"]["note"], "Sources checked")
+        from edsl import FileTree, Model, QuestionFreeText, Scenario
+        from edsl.cli_commands.job_prompt_preview import assigned_interview
+        from edsl.jobs.fetch_invigilator import FetchInvigilator
+        tree = FileTree.load(result["files"]["filetree"])
+        restored = tree.materialize(self.root / "claude-context")
+        self.assertEqual((restored / "images/page-001-response-01.png").read_bytes(), illustration.read_bytes())
+        self.assertEqual((restored / "images/page-001-handwriting.png").read_bytes(), self.pr.path(record["image"]).read_bytes())
+        self.assertIn("Your notes (transcribed)", tree["notes.md"])
+        self.assertIn("A sourced map response.", tree["notes.md"])
+        self.assertIn("historical content", tree["README.md"])
+        self.assertNotIn("token=", tree["notes.md"])
+        self.assertEqual(len(tree), 5)
+        question = QuestionFreeText(question_name="review", question_text="Review {{ files }}")
+        job_path = self.root / "review.ep"
+        question.by(Scenario({"files": tree})).by(Model("test")).save(str(job_path))
+        interview, _ = assigned_interview(str(job_path), 0)
+        prompts = FetchInvigilator(interview, current_answers={})(interview.survey.get("review")).get_prompts()
+        self.assertEqual(len(prompts["files_list"]), 2)
+        self.assertIn("Our seminar notes", prompts["user_prompt"].text)
+        self.assertIn("A sourced map response.", prompts["user_prompt"].text)
+        self.assertIn("images/page-001-response-01.png", prompts["user_prompt"].text)
 
     def test_unclear_unmarked_and_overlapping_requests_are_not_executed(self):
         self.build(1)

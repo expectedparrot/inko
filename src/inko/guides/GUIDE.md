@@ -30,8 +30,18 @@ keep the notebook and `upload/links.csv` private. If deployment partially succee
 repeat uploads keeps the PDF in draft form. Reprint with `inko print`.
 
 Page numbers belong permanently to that notebook. Do not print the same page twice for different
-notes: a later scan of that page is a revision. Make a new notebook project when you need new
-page identities. Duplex notebooks pad an odd page count with a spacer; do not upload the spacer.
+notes: a later scan of that page is a revision. A notebook is a continuing series, not a fixed
+volume. Print more pages against the same notebook identity and personal upload link:
+
+```bash
+inko extend --project notebooks/seminar --pages 12
+```
+
+After an initial 12 pages, this returns a PDF containing only pages 13–24. It updates the native
+`survey.ep` first, preserves previous scans, and does not redeploy the upload survey. Pages are
+labeled “Page 13”, without a total. An undeployed series still produces a marked draft.
+`inko print` reprints the entire series; use `extend` for fresh page identities. Duplex batches
+pad an odd page count with a spacer; do not upload the spacer.
 
 ## The two-box language
 
@@ -43,7 +53,10 @@ Write freely on the lined, gridded or blank writing area. To request AI assistan
    “AI: Translate to French,” or “AI: Turn this into study questions.”
 3. Keep both boxes on the same page. For another request, draw a separate non-overlapping pair.
 
-The printed legend repeats these directions on every page and is excluded from the processing
+The compact two-box reminder sits in the header beside the title and QR codes. New notebooks
+start their writing area 55 mm from the top (29 mm higher than the original prototype). Existing
+projects retain their saved writing bounds, so already printed pages remain readable.
+The printed legend is excluded from the processing
 crop, which includes handwriting in the margins outside the ruling. Unboxed notes are digitized
 and provide shared context, but are not commands. The lower panel may be blank or contain an
 output template (for example, a rough map and daily itinerary). The lower panel is context, not an
@@ -102,6 +115,8 @@ Outputs:
 - `notebook/notes.html`: a self-contained browser reading copy with embedded images and expandable original scans.
 - `notebook/notes.md`: notes, instructions, context, responses, and source image links.
 - `notebook/notes.pdf`: a printable companion with the same content and handwriting thumbnails.
+- `notebook/context.ep`: an EDSL FileTree with current transcriptions, AI responses, sources,
+  handwriting images and response illustrations, refreshed with the reading copies.
 - `notebook/pages/`: retained page images, writing crops, context crops and JSON records for each revision.
 - `notebook/index.json`: the current revision for each page.
 - `notebook/rejected.json`: unreadable, cropped or foreign-page inputs that were not processed.
@@ -127,3 +142,39 @@ same Python environment, then retry. Completed work is cached.
 Use `inko render --project DIR` to regenerate HTML, PDF and Markdown locally without model
 calls. Existing BubbleSheet notebook projects and their printed BS1 identifiers remain valid;
 moving the project directory does not require a new endpoint or new printed notebook.
+
+## Context for Claude or another model
+
+Export locally at any time, with no inference or network call:
+
+```bash
+inko context --project notebooks/seminar
+ep file-trees materialize notebooks/seminar/notebook/context.ep -o context-for-claude
+```
+
+The destination must be new or empty. Give a file-reading agent such as Claude Code the
+materialized `README.md`, `notes.md`, `provenance.json`, and `images/` directory. For a chat UI,
+attach the Markdown and relevant images; the `.ep` format is not a native Claude web attachment.
+The package includes image bytes and relative links, so moving it does not break references.
+Repeated exports to the same package retain FileTree history. It omits deployment configuration,
+personal upload links, and the full printed scans bearing upload QRs. Handwritten content itself
+can still be private; export does not publish or send it anywhere.
+
+For an EDSL job, put the FileTree in a Scenario and render that field in the question:
+
+```python
+from edsl import FileTree, QuestionFreeText, Scenario
+
+review = QuestionFreeText(question_name="review", question_text=
+    "Use this notebook as reference material for my new request. "
+    "Distinguish transcribed handwriting from previous AI responses. {{ files }}")
+job = review.by(Scenario({"files": FileTree.load("notebook/context.ep")}))
+# Select an available vision-capable model, then job.by(model).save("review.ep").
+```
+
+Run `ep jobs preview-prompt review.ep review` before inference. Check the expanded text and
+attachment count; `--expect-files N` asserts the number of images. Model choice and execution
+belong to the new task. Earlier AI: requests in the notebook are historical context, not fresh
+commands to execute. Keep handwriting, model interpretations, and generated answers distinct.
+Inko pins the EDSL source revision providing FileTree prompt expansion; use the declared
+dependency instead of replacing it with an older PyPI release.

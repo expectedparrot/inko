@@ -10,7 +10,8 @@ readme = "README.md"
 authors = [{name = "Expected Parrot"}]
 requires-python = ">=3.10"
 # EDSL's PDF FileStore handler imports PyPDF2 when fetching uploaded PDF batches.
-dependencies = ["edsl>=1.0.9", "reportlab", "qrcode", "opencv-python-headless", "pymupdf", "numpy", "zxing-cpp", "pillow", "python-dotenv", "PyPDF2>=3"]
+# FileTree text/image prompt expansion is not in the current PyPI release.
+dependencies = ["edsl @ git+https://github.com/expectedparrot/edsl.git@f3b44e1c74993386965af7e584d91054a27ed305", "reportlab", "qrcode", "opencv-python-headless", "pymupdf", "numpy", "zxing-cpp", "pillow", "python-dotenv", "PyPDF2>=3"]
 
 [project.optional-dependencies]
 heic = ["pillow-heif"]

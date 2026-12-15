@@ -25,7 +25,7 @@ class Parser(argparse.ArgumentParser):
         raise Help(self.format_help())
 
 
-def printable(pr):
+def personal_links(pr):
     layout = notebook.require(pr)
     deployment = pr.meta.get("humanize", {})
     uuid = deployment.get("uuid")
@@ -54,6 +54,12 @@ def printable(pr):
             tokens.add(token[0])
     if links.keys() != owners.keys():
         raise InkoError("VALIDATION_ERROR", "Missing personal notebook link.", exit_code=5)
+    return links
+
+
+def printable(pr):
+    links = personal_links(pr)
+    layout = notebook.require(pr)
     pdf = pr.path("sheets", "notebook-submit.pdf")
     notebook.print_pdf(layout, pdf, links)
     return {"files": {"sheets": str(pdf)}, "form_id": layout["survey_id"], "print_ready": True,
@@ -111,12 +117,14 @@ def authenticate(pr):
 
 COMMANDS = {
     "create": "Create a lined, gridded or blank notebook and native survey.ep.",
+    "extend": "Print the next batch in the same notebook series, using the same upload link.",
     "deploy": "Create a reusable personal Humanize endpoint and printable notebook.",
     "print": "Reprint an existing notebook with its live upload link.",
     "fetch": "Archive new uploads from this notebook's Humanize endpoint.",
     "process": "Extract scans with a vision model; optionally run text requests.",
     "respond": "Record a researched response and optional illustration.",
     "render": "Regenerate HTML, PDF and Markdown without any model calls.",
+    "context": "Package notebook text and images as an EDSL FileTree for another model.",
     "status": "Show notebook progress and deployment state.",
     "guide": "Read the complete notebook agent guide.",
     "commands": "List commands and conventions.",
@@ -142,6 +150,10 @@ def parser():
             sub.add_argument("--uuid")
             sub.add_argument("--name")
             sub.add_argument("--force", action="store_true")
+        elif name == "extend":
+            sub.add_argument("--pages", type=int, default=12)
+        elif name == "context":
+            sub.add_argument("--output", help="Output .ep FileTree; defaults to notebook/context.ep.")
         elif name == "process":
             sub.add_argument("inputs", nargs="*")
             sub.add_argument("--model", required=True)
@@ -170,6 +182,12 @@ def run(args, pr):
         return data, warnings
     if name == "deploy":
         return deploy(args, pr)
+    if name == "extend":
+        links = personal_links(pr) if pr.meta.get("humanize", {}).get("uuid") else None
+        return notebook.extend(pr, args.pages, links), []
+    if name == "context":
+        from .context import export
+        return export(pr, args.output), []
     if name == "print":
         return printable(pr), []
     if name == "fetch":

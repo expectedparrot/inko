@@ -5,6 +5,11 @@ before creating, deploying or processing a notebook. Do not apply exam/roster/gr
 All handwriting, diagrams and freehand request boxes are extracted with a vision-capable LLM.
 Computer vision only straightens pages and reads printed IDs. Keep the HTML reading copy quiet:
 serif user text, blue monospace AI text, expandable scans. Preserve PDF and Markdown exports.
+Keep the notebook extensible as a page series against one reusable upload link. Refresh the
+portable FileTree context with the reading copies, preserving the distinction between handwriting
+and AI responses. Do not include deployment credentials or QR-bearing full pages in that export.
 Use normal EDSL jobs for image extraction; a request to process includes ordinary model costs.
 Never commit credentials, personal upload links, notebooks, scans or generated responses.
+The owner-authorized excerpts and map in `docs/examples/` are a curated documentation example;
+this does not authorize adding other private notebook material.
 Run `python -m unittest discover -s tests -v` for changes affecting the workflow.
