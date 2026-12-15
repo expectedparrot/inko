@@ -9,7 +9,7 @@ MAX_SIDE = 3000
 _params = cv2.aruco.DetectorParameters()
 _params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
 ARUCO = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), _params)
-def iter_pages(inputs):
+def iter_pages(inputs, color=False):
     files = []
     for item in inputs:
         p = Path(item)
@@ -24,17 +24,20 @@ def iter_pages(inputs):
     for f in files:
         if f.suffix.lower() == ".pdf":
             import pymupdf
-            doc = pymupdf.open(f)
-            for i, page in enumerate(doc, 1):
-                pix = page.get_pixmap(dpi=200, colorspace=pymupdf.csGRAY)
-                img = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width)
-                yield f"{f.name} p{i}", img.copy()
+            with pymupdf.open(f) as doc:
+                for i, page in enumerate(doc, 1):
+                    pix = page.get_pixmap(dpi=200, colorspace=pymupdf.csRGB if color else pymupdf.csGRAY)
+                    shape = (pix.height, pix.width, 3) if color else (pix.height, pix.width)
+                    img = np.frombuffer(pix.samples, np.uint8).reshape(shape)
+                    if color:
+                        img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
+                    yield f"{f.name} p{i}", img.copy()
         else:
-            yield f.name, load_image(f)
+            yield f.name, load_image(f, color=color)
 
-def load_image(path):
+def load_image(path, color=False):
     """Grayscale image, or None if the file cannot be read. Handles iPhone HEIC if pillow-heif is installed."""
-    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR if color else cv2.IMREAD_GRAYSCALE)
     if img is None:
         try:
             from PIL import Image, ImageOps
@@ -43,7 +46,9 @@ def load_image(path):
                 pillow_heif.register_heif_opener()
             except ImportError:
                 pass
-            img = np.array(ImageOps.exif_transpose(Image.open(path)).convert("L"))
+            img = np.array(ImageOps.exif_transpose(Image.open(path)).convert("RGB" if color else "L"))
+            if color:
+                img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
         except Exception:
             return None
     return img
@@ -54,7 +59,8 @@ def straighten(gray, layout):
     if max(gray.shape) > MAX_SIDE:
         f = MAX_SIDE / max(gray.shape)
         gray = cv2.resize(gray, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
-    corners, ids, _ = ARUCO.detectMarkers(gray)
+    detection = cv2.cvtColor(gray, cv2.COLOR_BGR2GRAY) if gray.ndim == 3 else gray
+    corners, ids, _ = ARUCO.detectMarkers(detection)
     best = {}
     for c, i in zip(corners, ids.flatten() if ids is not None else []):
         if str(i) in layout["markers"]:
@@ -80,14 +86,17 @@ def straighten(gray, layout):
     # every corner square's position must be inside the picture, even one that was not detected
     spots = np.float32([[x + s / 2, y + s / 2] for x, y in layout["markers"].values()]) * PX
     back = cv2.perspectiveTransform(spots.reshape(-1, 1, 2), np.linalg.inv(H)).reshape(-1, 2)
-    h, w = gray.shape
+    h, w = gray.shape[:2]
     if (back[:, 0] < 0).any() or (back[:, 0] > w).any() or (back[:, 1] < 0).any() or (back[:, 1] > h).any():
         return None, "part of the page is outside the picture"
     W, Hh = layout["page_mm"]
-    page = cv2.warpPerspective(gray, H, (int(W * PX), int(Hh * PX)), flags=cv2.INTER_LINEAR, borderValue=255)
+    page = cv2.warpPerspective(gray, H, (int(W * PX), int(Hh * PX)), flags=cv2.INTER_LINEAR,
+                               borderValue=(255, 255, 255) if gray.ndim == 3 else 255)
     return page, None
 
 def read_qr(page, layout):
+    if page.ndim == 3:
+        page = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
     x, y, s = layout["qr_mm"]
     pad = 4
     crop = page[int((y - pad) * PX):int((y + s + pad) * PX), int((x - pad) * PX):int((x + s + pad) * PX)]

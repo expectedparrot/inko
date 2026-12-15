@@ -29,13 +29,36 @@ You’ll need:
 - **Codex, Claude Code, or another coding agent that can run commands** on your computer.
 - **A printer and a phone camera or scanner.** Choose lined, gridded, or blank pages in letter or A4.
 - **An Expected Parrot account and access to paid model usage.** Reading handwriting and answering requests incur model costs, which depend on the model, pages, and requests. Your agent can work within a budget you specify.
-- **GitHub access to this repository.** Inko is currently private; installation requires an account with access.
 
 Copy this single-line prompt into your coding agent’s chat. The agent handles installation, sign-in, and the `inko` commands; it asks you what notebook you want and shows a draft before creating the final printable PDF.
 
 ```text
-Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. Install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. Tell me whether owner email alerts were enabled, and explain any setup warning. After I upload, remind me to return here and ask you to process my notes; uploading alone does not start processing. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
+Set up Inko from https://github.com/expectedparrot/inko and install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. Tell me whether owner email alerts were enabled, and explain any setup warning. After I upload, remind me to return here and ask you to process my notes; uploading alone does not start processing. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
 ```
+
+## Review a document on paper
+
+Give your agent an existing PDF and, optionally, the Markdown or LaTeX source that produced it.
+Inko fits each page inside a printable review sheet with upload QR, page ID, scan corners, and
+room for comments. Cross things out, write replacements, connect comments with arrows, or box
+an `AI:` instruction. Any ink works; a contrasting color can help.
+
+Upload the annotated pages, then return to your agent and ask it to **process the edits and show
+a diff**. A vision model compares your scan with the clean original, separating handwritten
+corrections from broader editorial suggestions. The agent proposes source edits for review;
+your working source stays unchanged until you approve. Version checks prevent overwriting a
+draft you edited while the paper was on your desk.
+
+```sh
+inko review --project reviews/article --pdf article.pdf --source post.md --title "Article review"
+inko deploy --project reviews/article
+inko process --project reviews/article --fetch --model VISION_MODEL --extract-only
+```
+
+Your agent uses `inko revise` to prepare a diff and `inko apply` after approval, then rebuilds the
+PDF with your document's usual tools. Without a source file, you still get an annotation report.
+The [document-review guide](src/inko/guides/GUIDE.md#review-an-existing-pdf-and-edit-its-source)
+covers edit plans, uncertain marks, portable context, and changed source versions.
 
 ## Two ways to ask for help
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "expectedparrot-inko"
 version = "0.1.0"
-description = "A paper notebook with an AI collaborator: print, upload, digitize and respond."
+description = "Paper notebooks and document reviews with an AI collaborator: print, annotate, upload and revise."
 readme = "README.md"
 authors = [{name = "Expected Parrot"}]
 requires-python = ">=3.10"

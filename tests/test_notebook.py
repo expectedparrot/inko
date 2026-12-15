@@ -196,7 +196,7 @@ class NotebookTest(unittest.TestCase):
 
     def test_standalone_cli_and_local_render(self):
         commands = {item["name"] for item in self.command("commands")["commands"]}
-        self.assertEqual(commands, {"create", "extend", "deploy", "print", "fetch", "process", "respond", "render", "context", "status", "guide", "commands"})
+        self.assertEqual(commands, {"create", "review", "revise", "apply", "extend", "deploy", "print", "fetch", "process", "respond", "render", "context", "status", "guide", "commands"})
         guide = self.command("guide")["instructions"]
         self.assertIn("inko create", guide)
         self.assertNotIn("inko guide --written", guide)

@@ -7,6 +7,7 @@ dist/
 .env.*
 .DS_Store
 /notebooks/
+/reviews/
 /uploads/
 /upload/
 /notebook/

@@ -1,4 +1,4 @@
-"""Inko's notebook-only CLI. Every command returns one JSON envelope."""
+"""Inko's notebook and document-review CLI. Every command returns one JSON envelope."""
 import argparse
 import contextlib
 import csv
@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlsplit
 
-from . import __version__, humanize, notebook
+from . import __version__, humanize, notebook, review, revisions
 from .envelope import InkoError, emit_error, emit_ok
 from .project import Project
 
@@ -60,8 +60,11 @@ def personal_links(pr):
 def printable(pr):
     links = personal_links(pr)
     layout = notebook.require(pr)
-    pdf = pr.path("sheets", "notebook-submit.pdf")
-    notebook.print_pdf(layout, pdf, links)
+    pdf = pr.path("sheets", "review-submit.pdf" if "review" in layout else "notebook-submit.pdf")
+    if "review" in layout:
+        review.print_pdf(pr, pdf, links)
+    else:
+        notebook.print_pdf(layout, pdf, links)
     return {"files": {"sheets": str(pdf)}, "form_id": layout["survey_id"], "print_ready": True,
             "pages": layout["n_pages"], "next_steps": pr.status()["next_steps"]}
 
@@ -82,7 +85,8 @@ def deploy(args, pr):
             raise InkoError("VALIDATION_ERROR", "The upload survey belongs to another notebook.", exit_code=5)
         survey = pr.load("upload", "upload_survey.json", required="Run: inko create")
         agents = pr.load("upload", "agent_list.json", required="Run: inko create")
-        uuid, details = humanize.deploy(survey, agents, args.name or f"{layout['title']} - notebook upload")
+        kind = "document review" if "review" in layout else "notebook"
+        uuid, details = humanize.deploy(survey, agents, args.name or f"{layout['title']} - {kind} upload")
     pr.update_meta(humanize={"uuid": uuid, "details": details, "form_id": layout["survey_id"]})
     try:
         humanize.enable_resubmission(uuid)
@@ -107,7 +111,7 @@ def deploy(args, pr):
     if links:
         printed = printable(pr)
     return {"humanize_uuid": uuid, "links_file": links, "printable": printed, "owner_email": owner_email,
-            "next_steps": ["Print sheets/notebook-submit.pdf." if printed else f"Resume: inko deploy --uuid {uuid}"]}, warnings
+            "next_steps": [f"Print {Path(printed['files']['sheets']).name}." if printed else f"Resume: inko deploy --uuid {uuid}"]}, warnings
 
 
 def authenticate(pr):
@@ -125,16 +129,19 @@ def authenticate(pr):
 
 COMMANDS = {
     "create": "Create a lined, gridded or blank notebook and native survey.ep.",
+    "review": "Turn an existing PDF into a paper review copy; optionally attach its text source.",
+    "revise": "Propose source edits from document annotations, with an exact diff.",
+    "apply": "Apply an approved proposal to a working source, refusing changed source versions.",
     "extend": "Print the next batch in the same notebook series, using the same upload link.",
-    "deploy": "Create a reusable upload endpoint, printable notebook, and owner email alerts when permitted.",
-    "print": "Reprint an existing notebook with its live upload link.",
-    "fetch": "Archive new uploads from this notebook's Humanize endpoint.",
+    "deploy": "Create a reusable upload endpoint, printable pages, and owner email alerts when permitted.",
+    "print": "Reprint existing notebook or review pages with their live upload link.",
+    "fetch": "Archive new uploads from this project's Humanize endpoint.",
     "process": "Extract scans with a vision model; optionally run text requests.",
     "respond": "Record a researched response and optional illustration.",
     "render": "Regenerate HTML, PDF and Markdown without any model calls.",
-    "context": "Package notebook text and images as an EDSL FileTree for another model.",
-    "status": "Show notebook progress and deployment state.",
-    "guide": "Read the complete notebook agent guide.",
+    "context": "Package notes or document review evidence as an EDSL FileTree for another model.",
+    "status": "Show project progress and deployment state.",
+    "guide": "Read the complete notebook and document-review agent guide.",
     "commands": "List commands and conventions.",
 }
 
@@ -146,11 +153,15 @@ def parser():
     for name, help in COMMANDS.items():
         sub = subs.add_parser(name, help=help)
         sub.add_argument("--project", default=argparse.SUPPRESS)
-        if name == "create":
-            sub.add_argument("--title", default="My notebook")
+        if name in {"create", "review"}:
+            sub.add_argument("--title", default="My notebook" if name == "create" else None)
             sub.add_argument("--owner", default="Personal notes")
-            sub.add_argument("--pages", type=int, default=12)
-            sub.add_argument("--style", choices=["lined", "gridded", "blank"], default="lined")
+            if name == "create":
+                sub.add_argument("--pages", type=int, default=12)
+                sub.add_argument("--style", choices=["lined", "gridded", "blank"], default="lined")
+            else:
+                sub.add_argument("--pdf", required=True)
+                sub.add_argument("--source", help="Optional UTF-8 source file, e.g. Markdown or LaTeX.")
             sub.add_argument("--paper", choices=["letter", "a4"], default="letter")
             sub.add_argument("--duplex", action="store_true")
             sub.add_argument("--deploy", action="store_true")
@@ -158,6 +169,13 @@ def parser():
             sub.add_argument("--uuid")
             sub.add_argument("--name")
             sub.add_argument("--force", action="store_true")
+        elif name == "revise":
+            group = sub.add_mutually_exclusive_group(required=True)
+            group.add_argument("--model", help="Ask EDSL to propose source edits.")
+            group.add_argument("--edits", help="Validate an agent-written JSON edit plan.")
+        elif name == "apply":
+            sub.add_argument("--proposal", required=True)
+            sub.add_argument("--target", required=True, help="Working source file outside the review project.")
         elif name == "extend":
             sub.add_argument("--pages", type=int, default=12)
         elif name == "context":
@@ -178,22 +196,31 @@ def parser():
 
 def run(args, pr):
     name = args.command
-    if name in {"deploy", "fetch", "process"} or name == "create" and args.deploy:
+    if (name in {"deploy", "fetch", "process"} or name in {"create", "review"} and args.deploy
+            or name == "revise" and args.model):
         authenticate(pr)
-    if name == "create":
-        data = notebook.build(pr, args.title, args.owner, args.pages, args.style, args.paper, args.duplex)
+    if name in {"create", "review"}:
+        data = (review.build(pr, args.pdf, args.source, args.title, args.owner, args.paper, args.duplex)
+                if name == "review" else
+                notebook.build(pr, args.title, args.owner, args.pages, args.style, args.paper, args.duplex))
         warnings = []
         if args.deploy:
             data["deployment"], warnings = deploy(argparse.Namespace(uuid=None, force=False, name=None), pr)
             if printed := data["deployment"]["printable"]:
                 data.update(pdf=printed["files"]["sheets"], print_ready=True)
         return data, warnings
+    if name == "revise":
+        return revisions.propose(pr, model=args.model, edits_file=args.edits), []
+    if name == "apply":
+        return revisions.apply(pr, args.proposal, args.target), []
     if name == "deploy":
         return deploy(args, pr)
     if name == "extend":
         links = personal_links(pr) if pr.meta.get("humanize", {}).get("uuid") else None
         return notebook.extend(pr, args.pages, links), []
     if name == "context":
+        if "review" in pr.layout():
+            return review.export(pr, args.output), []
         from .context import export
         return export(pr, args.output), []
     if name == "print":
@@ -204,10 +231,13 @@ def run(args, pr):
         warnings = []
         if args.fetch:
             _, warnings = notebook.fetch(pr)
-        return notebook.process(pr, args.model, args.inputs, args.extract_only), warnings
+        handler = review if "review" in pr.layout() else notebook
+        return handler.process(pr, args.model, args.inputs, args.extract_only), warnings
     if name == "respond":
         return notebook.respond(pr, args.page, args.request, args.text_file, args.image, args.note), []
     if name == "render":
+        if "review" in pr.layout():
+            return review.render(pr), []
         return notebook._render(pr, notebook.require(pr), pr.load("notebook", "index.json", default={})), []
     if name == "status":
         return pr.status(), []

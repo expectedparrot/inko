@@ -85,10 +85,10 @@ def enable_owner_notifications(uuid):
             subject="Inko: new pages uploaded - return to your agent",
             delivery_template=InlineDeliveryTemplate(html=
                 "<p>New pages were submitted to {{ survey_name }}.</p>"
-                "<p>Return to the coding-agent conversation that created your notebook and say:</p>"
+                "<p>Return to the coding-agent conversation that created your Inko pages and say:</p>"
                 "<blockquote>I've uploaded my pages. Please process them.</blockquote>"
-                "<p>Your agent will fetch the uploads, digitize the notes, answer your boxed AI: requests, "
-                "and show you the finished notebook there. Uploading does not start processing automatically.</p>"))
+                "<p>Your agent will fetch and read the uploads, then show your finished notes or proposed document edits "
+                "in that conversation. Uploading does not start processing automatically.</p>"))
         callback = _remote(lambda: handler.create_callback(
             name=OWNER_ALERT_NAME, callback_type=OWNER_ALERT_EVENT, routes=[route]), "enabling owner email alerts")
     callback_uuid = callback.get("callback_uuid")
