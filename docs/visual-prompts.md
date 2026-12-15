@@ -12,9 +12,18 @@ Prompt:
 
 ## Five-step infographic: `how-it-works.png`
 
-The current image incorporates the two correction prompts below. It shows conversational setup,
-ordinary mathematical notes, touching instruction/context panels, QR scanning, and shareable notes.
-The general request retains an empty context panel to match the current paired-box parser.
+The current image incorporates the corrections below. It shows conversational setup, ordinary
+mathematical notes, touching instruction/context panels, QR scanning, and shareable notes.
+The first request asks to visualize the boxed integral; the second asks to explain a mistaken
+area claim. The output shows a shaded graph and explains the distinction between height and area.
+
+### Final revision: calculus requests and corresponding outputs
+
+> Use case: precise-object-edit. Edit only STEPS 3 and 5 of the supplied complete five-step Inko infographic. Preserve steps 1, 2 and 4 exactly, and preserve every numbered circle, heading, caption, overall composition, white background, palette and illustration style. STEP 3: retain the regular unboxed handwritten notes 'Seminar: area under a curve' and 'f(x) = x²' above the request boxes. MOVE the displayed integral from the unboxed notes into the lower context panel of the FIRST request pair. That pair's upper panel must read exactly 'AI: Visualize this'; its lower panel must clearly contain the mathematical expression '∫₀¹ x² dx = 1/3', with proper upper/lower limits and a legible fraction. The two panels touch, sharing a horizontal border. SECOND request pair: replace 'AI: Critique this' with exactly 'AI: Explain this more fully' (two lines if necessary to remain readable). Keep its context below as 'The area is 1 because f(1) = 1.' This is an intentionally mistaken handwritten claim for the AI to explain. Its upper and lower panels also share one border. Keep clear separation between the two pairs and keep the hand/pen from covering text. STEP 5: update tablet content to faithfully show the results of those two requests, clearly separating source notes from AI output. Keep title 'Math Seminar Notes'. Small black section 'Your notes' with 'Area under a curve' and 'f(x) = x²'. Below it, a blue section 'AI visualization' with a clean correct graph of y = x² on 0 ≤ x ≤ 1, green shading ONLY under the curve between x=0 and x=1. Label horizontal axis x, vertical axis y, tick 0 at origin and tick 1 at right boundary, and label 'Area = 1/3'. Then blue section 'AI explanation' with concise readable text: 'f(1) = 1 is the height, not the area.' and 'Area = [x³/3]₀¹ = 1/3.' Use conventional legible math typography. No duplicate axis labels. Keep HTML, PDF, Markdown and FileTree icons along tablet bottom. Keep step 5's heading 'Beautiful, shareable notes'. Fit content with generous spacing, no overflowing tablet text, no extra captions. Both AI outputs should look attractive and clearly answer the two handwritten requests.
+
+### Math typography correction
+
+> Make ONE tiny text correction to the provided Inko infographic. In the rightmost tablet, under 'AI explanation', KEEP the first bullet 'f(1) = 1 is the height, not the area.' Replace ONLY the second bullet (the malformed bracketed antiderivative equation) with this exact plain-text sentence: 'Integrating x² from 0 to 1 gives 1/3.' Use one or two clean lines with a normal baseline slash in 1/3; DO NOT typeset stacked fractions, brackets or extra symbols in this bullet. Keep all other content absolutely unchanged: all five panels, QR scans, fonts, headings, the integral inside the handwritten box in step 3, and the correct shaded graph and area label in step 5. Ensure the replacement fits above the file icons without overlap.
 
 ### Correction 1: conversation, QR scan, and output
 
