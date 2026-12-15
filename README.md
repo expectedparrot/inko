@@ -16,23 +16,10 @@ Your handwriting stays yours. AI responses appear separately in a readable **HTM
 
 ## Start with your coding agent
 
-Open Codex, Claude Code, or another coding agent that can run commands. Paste this into its chat, then tell it what kind of notebook you want. Your agent handles installation, printable pages, and the upload link.
+Open Codex, Claude Code, or another coding agent that can run commands. Copy this single-line prompt into its chat. Your agent uses the `inko` CLI to guide you through installation, sign-in, notebook choices, and your printable PDF.
 
 ```text
-Set up Inko from https://github.com/expectedparrot/inko using my GitHub access.
-Install it with HEIC support in an isolated Python 3.12 environment, including
-the FileTree-capable EDSL revision specified by the package.
-Verify that "ep --help" works, then run "inko guide" and follow it.
-
-Start a notebook series for me with 12 lined pages. Ask what title and name
-to print, and whether I want single-sided or duplex pages. Show me the draft.
-Create my reusable Expected Parrot Humanize upload link and give me one final
-PDF with the live "Scan to complete" QR. Mark pre-deployment PDFs as drafts.
-
-When I ask you to process uploads, use a vision-capable EDSL model to read
-my handwriting and find the AI: requests. Research current facts and make
-illustrations where needed. Show me the HTML notebook and link the PDF,
-Markdown, and portable FileTree. When I need more paper, extend this series.
+Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. Install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
 ```
 
 **Then write normally.** A small reminder in the page header shows the convention: an instruction box on top, a context box below. The rest of the page is yours. Choose lined, gridded, or blank paper, letter or A4.
