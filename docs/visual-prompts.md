@@ -12,6 +12,13 @@ Prompt:
 
 ## Five-step infographic: `how-it-works.png`
 
+### Scan-panel continuity
+
+The paper behind the phone repeats the handwritten calculus notes and request boxes from
+the preceding panel, softened slightly to keep the QR scan in focus. Built-in image-editing prompt:
+
+> Use case: precise-object-edit. Make ONE localized correction to the supplied complete five-step Inko infographic: add handwritten calculus content to the PHYSICAL PAPER SHEET BEHIND THE PHONE IN STEP 4. That sheet is currently blank except for its grid, registration marks and QR codes. It must be the SAME written-on page shown in step 3: small handwritten 'Seminar: area under a curve', 'f(x) = x²', an 'AI: Visualize this' instruction box with the integral ∫₀¹ x² dx = 1/3 in its attached context box, and below that an 'AI: Explain this more fully' pair. The phone naturally occludes much of this writing: show partial notes and box edges in the visible paper above and on both sides of the phone, naturally continuing behind it. It is fine for the paper's writing to be small and softly out of focus, but it must visibly contain math and request boxes, not look blank. Keep the phone foreground, its screen's large QR and green scanning brackets, the upper-left paper QR and scan beam unchanged and sharp. Do not move or enlarge the paper or phone. Preserve every other part of the image exactly: steps 1, 2, 3 and 5, all text, headings, numbers, captions, output math, colors, proportions and white background. No extra objects or labels.
+
 The current image incorporates the corrections below. It shows conversational setup, ordinary
 mathematical notes, touching instruction/context panels, QR scanning, and shareable notes.
 The first request asks to visualize the boxed integral; the second asks to explain a mistaken
