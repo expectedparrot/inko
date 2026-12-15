@@ -1,8 +1,12 @@
-<img align="right" src="docs/logo.png" width="240" alt="Inko's Expected Parrot writing in a notebook">
+<img align="right" src="docs/logo-friendly.png" width="240" alt="Inko's curious Expected Parrot writing in a notebook">
 
 # Inko
 
 **Write on paper. Put your AI collaborator in the margin.**
+
+<br clear="all">
+
+![How Inko works. 1. Define a notebook with your agent. 2. Print your pages. 3. Write notes and give AI instructions in paired boxes. 4. Upload a photo or PDF and ask your agent to process it. 5. Get beautiful, shareable notes in HTML, PDF, Markdown, and FileTree, ready for another agent.](docs/how-it-works.png)
 
 [Expected Parrot](https://www.expectedparrot.com/)'s Inko turns a printed notebook into a way to work with your coding agent. Take notes, sketch an idea, or plan a trip. Draw a box beginning **AI:** when you want help. Upload a photo, and your agent reads the page, researches your questions, and turns your requests into answers, maps, translations, or study material.
 
