@@ -22,7 +22,7 @@ Open Codex, Claude Code, or another coding agent that can run commands. Copy thi
 Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. Install it with HEIC support in an isolated Python 3.12 environment, including its declared EDSL dependency (https://github.com/expectedparrot/edsl). Verify `ep --help` and `inko --help`, then read `inko guide` and follow it. Run `ep auth login` and guide me through browser sign-in to obtain and store my Expected Parrot API key locally. Use the `inko` CLI to guide me through creating a notebook: ask for its title, owner label, lined/gridded/blank pages, paper size, page count, and single-sided or duplex printing; offer 12 lined letter pages as a starting point. Use `inko create` to show me a marked draft for feedback, then `inko deploy` to create my reusable Humanize upload link and give me one final PDF with the live "Scan to complete" QR. When I ask to process uploads, use `inko process` with a vision-capable EDSL model, follow the guide to fulfill my handwritten AI requests, research current facts and create illustrations where needed, and use `inko respond` to save those results. Show me the HTML notebook and link the PDF, Markdown, and portable FileTree. Use `inko extend` when I need more paper and `inko context` when I want to bring my notes to another agent.
 ```
 
-**Then write normally.** A small reminder in the page header shows the convention: an instruction box on top, a context box below. The rest of the page is yours. Choose lined, gridded, or blank paper, letter or A4.
+**Then write normally.** Put a standalone command in one box—**AI: Research history of pennies**—or stack an instruction box directly above a box of context, such as an equation or passage. The page header shows both forms. The rest of the page is yours. Choose lined, gridded, or blank paper, letter or A4.
 
 ## How it works: John's Germany notebook
 
@@ -37,9 +37,9 @@ ep clone johnjhorton/johns-germany-notebook --path johns-germany-notebook.ep
 ep file-trees materialize johns-germany-notebook.ep -o germany-example
 ```
 
-Here is the **current PDF header**, with the two-box reminder printed right on the page. This screenshot is from a draft: the left placeholder becomes your personal “Scan to complete” QR after deployment. The code on the right identifies the notebook and page.
+Here is the **top of a notebook page**, shown with a torn lower edge to indicate that the writing area continues. The printed reminder shows a standalone command and a command with context. The left QR is a labeled demonstration code; your printed notebook gets its personal “Scan to complete” link. The code on the right identifies the notebook and page. Click the image to see the source screenshot.
 
-[![The current notebook PDF header presented as a white paper excerpt with a subtle shadow: John's Notebook, an upload-code placeholder, touching instruction and context boxes, the directions “Draw two boxes for AI help: instruction above context. Write freely everywhere else,” and a notebook/page identifier labeled “Do not scan.”](docs/examples/notebook-pdf-header-framed.png)](docs/examples/notebook-pdf-header.png)
+[![The top of John's Notebook with ruled writing space and a torn lower edge. A demo submission QR sits on the left. The instructions show one box containing “AI: Research history of pennies” and stacked “AI: Critique this” and “Input / context” boxes. The notebook/page identifier on the right is labeled “Do not scan.”](docs/examples/notebook-pdf-header-framed.png)](docs/examples/notebook-pdf-header.png)
 
 ### 1. Put the background on paper
 
@@ -63,7 +63,7 @@ The second was:
 
 > AI: Map of Germany w/ annotated trip
 
-Under the second instruction, he sketched a rough map and spaces for “Day 1” and “Day 2.” The lower box can contain writing, a drawing, an output sketch, or nothing at all. Draw a separate pair for each request, with **AI:** in the upper box.
+Under the second instruction, he sketched a rough map and spaces for “Day 1” and “Day 2.” The lower box can contain writing, a drawing, or an output sketch. John used the original paired-box format, including an empty context panel for the lodge question. Inko also accepts a standalone **AI:** command in a single box; use stacked boxes when you want to supply specific context.
 
 ### 3. Upload the page and ask your agent to process it
 
@@ -91,7 +91,7 @@ The result becomes part of the notebook: **your words in serif type, AI response
 
 ## What would you write?
 
-| Your notebook | Put this in the top box | Your agent can return |
+| Your notebook | Put this in the instruction box | Your agent can return |
 | --- | --- | --- |
 | Class notes | **AI: Turn this into five study questions.** | Questions and explanations grounded in your notes. |
 | A seminar | **AI: What assumptions does this argument need?** | A critique and questions to follow up on. |

@@ -66,6 +66,10 @@ class NotebookTest(unittest.TestCase):
                 self.assertTrue(all("DRAFT" in p.get_text() for p in pdf))
                 self.assertIn("AI: Critique this", pdf[0].get_text())
                 self.assertIn("Input / context", pdf[0].get_text())
+                self.assertIn("COMMAND: one box", pdf[0].get_text())
+                self.assertIn("WITH CONTEXT: stacked boxes", pdf[0].get_text())
+                self.assertIn("AI: Research history", pdf[0].get_text())
+                self.assertIn("of pennies", pdf[0].get_text())
                 for label in ("AI: Critique this", "Input / context"):
                     self.assertLess(pdf[0].search_for(label)[0].y1, 46*72/25.4)
                 self.assertIn("Upload a photo or PDF using the left QR", pdf[0].get_text())
@@ -305,6 +309,62 @@ class NotebookTest(unittest.TestCase):
         bad_pair = pair()
         bad_pair["context_box"] = [.1, .01, .8, .05]
         self.assertTrue(notebook.validate(extraction(bad_pair))["blocks"][0]["issue"])
+
+    def test_standalone_and_context_requests_process_and_export(self):
+        from edsl import FileTree
+        self.build(1)
+        scan = self.final_pdf()
+        command = dict(kind="command", instruction="AI: Define a penny", context="",
+                       instruction_box=[.1, .1, .8, .2], context_box=None, issue="")
+        context_request = dict(pair("AI: Explain this more fully", context="A penny is one cent.", y=.5), kind="context")
+
+        def answer(model, task, payload, image):
+            if task == notebook.EXTRACT:
+                return extraction(command, context_request)
+            self.assertTrue(image.is_file())
+            if "Define a penny" in task:
+                self.assertIn("standalone command", task)
+                self.assertEqual(payload["context"], "")
+                return {"text": "A penny is a coin worth one cent."}
+            self.assertIn("lower-panel context", task)
+            self.assertEqual(payload["context"], "A penny is one cent.")
+            return {"text": "One hundred cents make one dollar."}
+
+        with patch("inko.writing.ask", side_effect=answer) as ask:
+            result = self.command("process", scan, "--model", "vision")
+            self.assertEqual(ask.call_count, 3)
+            self.assertEqual(self.command("process", scan, "--model", "vision")["new_model_calls"], 0)
+        self.assertEqual(result["requests_completed"], 2)
+        self.assertEqual([r["kind"] for r in result["requests"]], ["command", "context"])
+        tree = FileTree.load(result["files"]["filetree"])
+        self.assertIn("[Standalone command; no context box]", tree["notes.md"])
+        self.assertNotIn("[Blank context box]", tree["notes.md"])
+        self.assertEqual(json.loads(tree["provenance.json"])["pages"][0]["requests"][0]["kind"], "command")
+        for kind in ("html", "markdown"):
+            self.assertIn("A penny is a coin worth one cent.", Path(result["files"][kind]).read_text())
+
+    def test_standalone_validation_does_not_promote_incomplete_pairs(self):
+        command = dict(kind="command", instruction="AI: Research history of pennies", context="",
+                       instruction_box=[.1, .1, .8, .2], context_box=None, issue="")
+        self.assertEqual(notebook.validate(extraction(dict(command)))["blocks"][0]["issue"], "")
+        cases = [dict(command, kind="context"), dict(command, kind="unknown"),
+                 dict(command, kind=[]), dict(command, context="Invented context"),
+                 dict(command, context_box=[.1, .2, .8, .3]),
+                 dict(command, instruction="Research history of pennies"),
+                 dict(command, instruction_box=[.8, .1, .1, .2]),
+                 dict(command, issue="Unclear whether this belongs to the lower box")]
+        legacy_missing_context = dict(command)
+        del legacy_missing_context["kind"]
+        cases.append(legacy_missing_context)
+        for invalid in cases:
+            with self.subTest(block=invalid):
+                self.assertTrue(notebook.validate(extraction(invalid))["blocks"][0]["issue"])
+        overlap = notebook.validate(extraction(dict(command), pair(y=.15)))
+        self.assertTrue(all(b["issue"] for b in overlap["blocks"]))
+        # An AI:-prefixed quotation inside a paired context is never a second command.
+        nested = dict(command, instruction_box=[.2, .22, .7, .28])
+        overlap = notebook.validate(extraction(pair(), nested))
+        self.assertTrue(all(b["issue"] for b in overlap["blocks"]))
 
     def test_foreign_notebook_rejected_before_model(self):
         self.build(1)

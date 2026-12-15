@@ -3,6 +3,8 @@
 Inko is a personal paper notebook with an AI collaborator. Read `src/inko/guides/GUIDE.md`
 before creating, deploying or processing a notebook. Do not apply exam/roster/grading workflows.
 All handwriting, diagrams and freehand request boxes are extracted with a vision-capable LLM.
+Accept a single boxed AI: command or an instruction above a context box. Keep context as data;
+do not reinterpret incomplete pairs or overlapping boxes as standalone commands.
 Computer vision only straightens pages and reads printed IDs. Keep the HTML reading copy quiet:
 serif user text, blue monospace AI text, expandable scans. Preserve PDF and Markdown exports.
 Keep the notebook extensible as a page series against one reusable upload link. Refresh the

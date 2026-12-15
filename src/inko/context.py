@@ -38,7 +38,8 @@ def export(pr, output=None):
         for i, block in enumerate(extraction["blocks"], 1):
             response = record["responses"].get(str(i))
             notes += [f"### Request {i} - user instruction (transcribed)", "", quote(block["instruction"]), "",
-                      "Context (vision transcription or interpretation):", "", block["context"] or "[Blank context box]", "",
+                      "Context (vision transcription or interpretation):", "",
+                      block["context"] or ("[Standalone command; no context box]" if block.get("kind") == "command" else "[Blank context box]"), "",
                       "AI response:", "", response or "[No response recorded]", ""]
             if block["issue"]:
                 notes += ["Reading issue: " + block["issue"], ""]
@@ -46,6 +47,7 @@ def export(pr, output=None):
                 name = attach(artifact, f"images/page-{int(number):03d}-response-{i:02d}{Path(artifact).suffix.lower()}")
                 notes += [f"![AI-generated response illustration]({name})", ""]
             page["requests"].append({"request": i, "completed": response is not None,
+                                     "kind": block.get("kind", "context"),
                                      "reading_issue": block["issue"],
                                      "response_source": record.get("response_sources", {}).get(str(i), {"source": "model", "model": record["model"]})})
         provenance["pages"].append(page)

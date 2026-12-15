@@ -8,13 +8,13 @@ actual illustration generated in that session.
   processing John's uploaded page. It includes the original notes, request boxes and sketch;
   it excludes the printed header and personal submission QR.
 - `notebook-pdf-header.png` and `notebook-pdf-footer.png` are 180 dpi raster screenshots of
-  the current compact-header draft PDF, rendered directly with PyMuPDF. They illustrate the
-  current template, not the older header on John's original printed notebook. The left
-  upload code is a draft placeholder; the right identifier belongs to a local demonstration
-  notebook, not John's live endpoint.
-- `notebook-pdf-header-framed.png` adds a pale backdrop, paper edge and drop shadow for the
-  README presentation. It was created with built-in image editing; the README image links to
-  the unchanged screenshot. The edit prompt is in `header-framing-prompt.md`.
+  the current compact-header demonstration PDF, rendered directly with PyMuPDF. They illustrate
+  the current template, not the older header on John's original printed notebook. The left
+  QR encodes `https://example.com/inko-demo` and is labeled DEMO QR in the header screenshot;
+  the right identifier belongs to a local demonstration notebook, not John's live endpoint.
+- `notebook-pdf-header-framed.png` presents the header with more ruled body, a torn lower edge,
+  pale backdrop and subtle shadow. It was created with built-in image editing; the README image
+  links to the source screenshot. The edit prompt is in `header-framing-prompt.md`.
 
 No raw full-page upload, full notebook record, private respondent link, or credential is included.
 
