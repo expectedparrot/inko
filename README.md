@@ -4,7 +4,7 @@
 
 **Write on paper. Put your AI collaborator in the margin.**
 
-[Expected Parrot](https://www.expectedparrot.com/)'s Inko lets you work with your coding agent on paper. Your agent creates printable pages. You take notes, sketch ideas, and box requests beginning **AI:**. The agent reads your uploaded pages and returns transcriptions, answers, maps, or study material in a beautiful, shareable notebook.
+[Expected Parrot](https://www.expectedparrot.com/)'s Inko lets you work with your coding agent on paper. Your agent creates printable pages. You take notes, sketch ideas, and box requests beginning "**AI:**...". The agent reads your uploaded pages and returns transcriptions, answers, maps, or study material in a beautiful, shareable notebook.
 
 **Inko is a command-line tool your coding agent operates. After uploading, return to that agent and ask it to process your notes. Uploads do not start processing automatically.**
 
