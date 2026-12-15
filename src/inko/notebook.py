@@ -206,9 +206,9 @@ def print_pdf(layout, path, links=None, page_numbers=None):
             draw_brand(c, 28, 18)
             p.text(width-28, height-18, f"Notebook {layout['survey_id']}  /  Page {number}",
                    7, align="right", max_w=width-100)
-            p.text(width/2, height-29, "1. Scan the left QR, upload a photo or PDF, and submit.",
+            p.text(width/2, height-25, "1. Scan the left QR, upload a photo or PDF, and submit.",
                    7, align="center", max_w=width-56)
-            p.text(width/2, height-25, "2. Return to your agent: \"I've uploaded my pages. Please process them.\"",
+            p.text(width/2, height-21, "2. Return to your agent: \"I've uploaded my pages. Please process them.\"",
                    7, bold=True, align="center", max_w=width-56)
             p.text(width/2, height-13, "Keep all four corners and both codes visible. Keep your upload link private.",
                    7, align="center", max_w=width-56)

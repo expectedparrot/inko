@@ -11,3 +11,7 @@ dist/
 /upload/
 /notebook/
 /sheets/
+
+/.venv-harbor/
+/jobs/
+/harbor-results/

@@ -161,6 +161,8 @@ Transcriptions and AI responses remain separately labeled, with the original han
 
 ## For agents and developers
 
+The [Harbor evaluation suite](evals/harbor/README.md) tests coding agents in fresh Docker environments, including draft approval, uploaded-page processing, clarification, and recovery.
+
 The [agent guide](src/inko/guides/GUIDE.md), also available through `inko guide`, covers the complete workflow. EDSL is the library Inko uses for model jobs and portable files; Expected Parrot hosts the reusable upload form, called a Humanize survey.
 
 <details>

@@ -74,6 +74,10 @@ class NotebookTest(unittest.TestCase):
                     self.assertLess(pdf[0].search_for(label)[0].y1, 46*72/25.4)
                 self.assertIn("Scan the left QR, upload a photo or PDF, and submit.", pdf[0].get_text())
                 self.assertIn("I've uploaded my pages. Please process them.", pdf[0].get_text())
+                # Printed upload guidance must stay below the vision writing crop.
+                crop_bottom = (self.pr.layout()["page_mm"][1]-28)*72/25.4
+                for label in ("1. Scan the left QR", "2. Return to your agent"):
+                    self.assertGreaterEqual(pdf[0].search_for(label)[0].y0, crop_bottom)
                 self.assertNotIn("answer sheet", pdf[0].get_text())
             with pymupdf.open(self.final_pdf()) as pdf:
                 self.assertTrue(all("DRAFT" not in p.get_text() for p in pdf))
