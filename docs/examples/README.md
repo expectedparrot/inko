@@ -12,8 +12,24 @@ actual illustration generated in that session.
   current template, not the older header on John's original printed notebook. The left
   upload code is a draft placeholder; the right identifier belongs to a local demonstration
   notebook, not John's live endpoint.
+- `notebook-pdf-header-framed.png` adds a pale backdrop, paper edge and drop shadow for the
+  README presentation. It was created with built-in image editing; the README image links to
+  the unchanged screenshot. The edit prompt is in `header-framing-prompt.md`.
 
 No raw full-page upload, full notebook record, private respondent link, or credential is included.
+
+## Public FileTree
+
+[John's Germany Notebook — An Inko Example](https://www.expectedparrot.com/content/johnjhorton/johns-germany-notebook)
+is public on Expected Parrot under `johnjhorton/johns-germany-notebook`
+(UUID `1d6098de-1caf-42b3-9aba-e736a5c6c6a8`). It contains `README.md`, `notes.md`,
+`provenance.json`, the handwriting crop and generated map. It was built as a fresh snapshot,
+without the private working notebook's history, upload URL or full-page scan.
+
+```sh
+ep clone johnjhorton/johns-germany-notebook --path johns-germany-notebook.ep
+ep file-trees materialize johns-germany-notebook.ep -o germany-example
+```
 
 The example was processed on December 15, 2026. Mannheim on June 28 and Friedberg in Hesse
 were supplied or confirmed by John. Other itinerary dates were illustrative. Lodge prices

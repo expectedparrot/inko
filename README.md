@@ -28,9 +28,18 @@ Set up Inko from https://github.com/expectedparrot/inko using my GitHub access. 
 
 John asked for **12 lined pages** with a live upload link. He printed the notebook, wrote about a family trip, and added two requests. These are selected excerpts from the first real page and its responses, shared with his permission.
 
+**[Get the public FileTree: John's Germany Notebook — An Inko Example](https://www.expectedparrot.com/content/johnjhorton/johns-germany-notebook).** It packages the original handwriting, transcribed notes, sourced AI responses, and generated map for your own agent. The personal upload link is excluded.
+
+With EDSL installed and signed in (`ep auth login`), your agent can retrieve it with:
+
+```sh
+ep clone johnjhorton/johns-germany-notebook --path johns-germany-notebook.ep
+ep file-trees materialize johns-germany-notebook.ep -o germany-example
+```
+
 Here is the **current PDF header**, with the two-box reminder printed right on the page. This screenshot is from a draft: the left placeholder becomes your personal “Scan to complete” QR after deployment. The code on the right identifies the notebook and page.
 
-![Screenshot of the current notebook PDF header: John's Notebook, an upload-code placeholder, touching instruction and context boxes, the directions “Draw two boxes for AI help: instruction above context. Write freely everywhere else,” and a notebook/page identifier labeled “Do not scan.”](docs/examples/notebook-pdf-header.png)
+[![The current notebook PDF header presented as a white paper excerpt with a subtle shadow: John's Notebook, an upload-code placeholder, touching instruction and context boxes, the directions “Draw two boxes for AI help: instruction above context. Write freely everywhere else,” and a notebook/page identifier labeled “Do not scan.”](docs/examples/notebook-pdf-header-framed.png)](docs/examples/notebook-pdf-header.png)
 
 ### 1. Put the background on paper
 
